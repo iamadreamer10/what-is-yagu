@@ -75,3 +75,4 @@
 | D-068 | 콘텐츠는 레포의 `content/`에 CSV·Markdown으로 두고, 앱이 시작할 때 통째로 넣는다 | `specs/003-2주차-설계/decisions.md` |
 | D-069 | 전체 설계: ERD·API 목록·배포 아키텍처 (전체 수준) | `specs/003-2주차-설계/decisions.md` |
 | D-070 | 야구 기본 문서는 뉴비가 실제로 마주치는 규칙까지 다룬다 | `specs/003-2주차-설계/decisions.md` |
+| D-071 | 야구 정보 화면 상세와 API 상세: 시즌 최종 판정, 기준표 없는 부문, 모바일 먼저 | `specs/003-2주차-설계/decisions.md` |

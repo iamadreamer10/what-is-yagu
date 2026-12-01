@@ -1,0 +1,490 @@
+openapi: 3.0.3
+info:
+  title: 야구!게뭔데 F1 야구 정보 API
+  version: 0.1.0
+  description: |
+    F1 야구 정보의 요청·응답 원본이다 (D-025). 기준은 `spec.md`이고, 다르면 spec.md부터 고친다.
+    - 상태: 승인 (나, 2026-12-01, D-071).
+    - 자원은 자연 키로 가리킨다: 팀 `code`, 문서 `slug`, 기록 부문 `stat`. 내부 id는 내보내지 않는다.
+    - 날짜는 `YYYY-MM-DD`, 칸 이름은 camelCase.
+    - 비어 있는 목록은 `[]`로 준다. `null`은 "값이 없음"이 뜻이 있을 때만 쓴다 (예: 밈 없음).
+servers:
+  - url: /
+tags:
+  - name: TEAM
+    description: 팀 순위, 팀 상세
+  - name: RECORD
+    description: 부문별 TOP 5, 기록 기준표
+  - name: DOC
+    description: 야구 기본·리그 운영·한 단계 더 문서
+
+paths:
+  /api/standings:
+    get:
+      tags: [TEAM]
+      summary: 팀 순위표
+      description: |
+        정규시즌 승률 순 10개 팀. 한국시리즈 우승팀에 표시를 붙인다 (1위와 따로).
+        시즌을 주지 않으면 가장 최근 시즌이다. (AC-F1-01, 02, 18)
+      x-actor: 유저
+      operationId: getStandings
+      parameters:
+        - $ref: '#/components/parameters/Season'
+      responses:
+        '200':
+          description: 순위표
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StandingsResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/teams/{code}:
+    get:
+      tags: [TEAM]
+      summary: 팀 상세
+      description: |
+        기본 정보, 한국시리즈 우승 횟수·연도, 대표 선수 3명, 응원가, 홈구장과 대표 메뉴.
+        대표 선수·메뉴가 아직 없으면 빈 목록이다 (에러가 아니다, AC-F1-17). (AC-F1-03~07, 17, 19)
+      x-actor: 유저
+      operationId: getTeam
+      parameters:
+        - name: code
+          in: path
+          required: true
+          description: 팀 코드 (영문 소문자)
+          schema:
+            type: string
+            enum: [kt, samsung, lg, doosan, kia, ssg, lotte, hanwha, nc, kiwoom]
+          example: samsung
+      responses:
+        '200':
+          description: 팀 상세
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TeamDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/leaderboards/{stat}:
+    get:
+      tags: [RECORD]
+      summary: 부문별 TOP 5
+      description: |
+        원자료 순위대로. 동률은 같은 순위로 모두 담아 5명보다 많을 수 있다 (AC-F1-08).
+        기준표가 있는 부문은 선수마다 등급·한 줄을 붙인다. 기준표가 없는 부문은 `guide`가 null이다.
+        선수 이름 링크는 "선수 이름 + 팀 정식 이름" 네이버 검색이다 (AC-F1-11). (AC-F1-08~11, 18)
+      x-actor: 유저
+      operationId: getLeaderboard
+      parameters:
+        - name: stat
+          in: path
+          required: true
+          description: 기록 부문 (영문 소문자). 타자 8개, 투수 7개 (D-049)
+          schema: { $ref: '#/components/schemas/StatCode' }
+          example: hr
+        - $ref: '#/components/parameters/Season'
+      responses:
+        '200':
+          description: TOP 5
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/LeaderboardResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/stat-guides:
+    get:
+      tags: [RECORD]
+      summary: 기록 기준표
+      description: 타자·투수 기준표 (구간, 등급, 한 줄, 풀이)와 기준 시즌 (AC-F1-12, D-048)
+      x-actor: 유저
+      operationId: getStatGuides
+      responses:
+        '200':
+          description: 기준표
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/StatGuidesResponse' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/docs:
+    get:
+      tags: [DOC]
+      summary: 문서 목록
+      description: |
+        종류와 "누가" 꼬리표로 거른다. 둘 다 주면 둘 다 맞는 문서만. 없으면 빈 목록 (AC-F1-13).
+        본문은 담지 않는다. 목록 순서는 display_order.
+      x-actor: 유저
+      operationId: listDocs
+      parameters:
+        - name: kind
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/DocKind' }
+        - name: who
+          in: query
+          required: false
+          schema: { $ref: '#/components/schemas/Who' }
+      responses:
+        '200':
+          description: 문서 목록
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocListResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/docs/{slug}:
+    get:
+      tags: [DOC]
+      summary: 문서 상세
+      description: 정의, 풀이, 장면 예시, 밈(있을 때만), 꼬리표, 관련 문서 (AC-F1-14, 15)
+      x-actor: 유저
+      operationId: getDoc
+      parameters:
+        - name: slug
+          in: path
+          required: true
+          description: 문서 slug (파일 이름과 같다)
+          schema: { type: string, pattern: '^[a-z0-9-]+$', maxLength: 60 }
+          example: batted-ball-out
+      responses:
+        '200':
+          description: 문서
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/DocDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+components:
+  parameters:
+    Season:
+      name: season
+      in: query
+      required: false
+      description: 시즌 (예 2026). 없으면 가장 최근 시즌. 숫자가 아니면 400, 기록이 없으면 404
+      schema: { type: integer, minimum: 1982, example: 2026 }
+
+  responses:
+    BadRequest:
+      description: 값이 잘못됨 (숫자가 아닌 시즌, 없는 kind·who 값)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: BAD_REQUEST, message: 값이 잘못됐어요, traceId: 8f2c1a9e0b7d4c3a }
+    NotFound:
+      description: 없는 팀·부문·문서, 기록이 없는 시즌 (AC-F1-16)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: NOT_FOUND, message: 찾을 수 없어요, traceId: 8f2c1a9e0b7d4c3a }
+    InternalError:
+      description: 그 밖의 오류. 서버 로그에 같은 traceId를 남긴다
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: INTERNAL_ERROR, message: 잠시 뒤에 다시 시도해 주세요, traceId: 8f2c1a9e0b7d4c3a }
+
+  schemas:
+    Error:
+      type: object
+      required: [code, message, traceId]
+      properties:
+        code: { type: string, enum: [BAD_REQUEST, NOT_FOUND, INTERNAL_ERROR], example: NOT_FOUND }
+        message: { type: string, description: 사용자에게 보여 줄 짧은 말, example: 찾을 수 없어요 }
+        traceId: { type: string, description: 서버 로그와 맞춰 볼 id, example: 8f2c1a9e0b7d4c3a }
+
+    StatCode:
+      type: string
+      description: |
+        타자: avg 타율, hr 홈런, rbi 타점, r 득점, sb 도루, obp 출루율, slg 장타율, ops OPS
+        투수: era 평균자책점, w 승리, hld 홀드, sv 세이브, so 탈삼진, ip 이닝, whip WHIP
+      enum: [avg, hr, rbi, r, sb, obp, slg, ops, era, w, hld, sv, so, ip, whip]
+
+    DocKind:
+      type: string
+      description: BASICS 야구 기본, LEAGUE 리그 운영, STAT_MORE 한 단계 더
+      enum: [BASICS, LEAGUE, STAT_MORE]
+
+    Who:
+      type: string
+      description: 투수, 타자, 주자, 야수, 심판·벤치, 관중석
+      enum: [PITCHER, BATTER, RUNNER, FIELDER, UMPIRE_BENCH, STANDS]
+
+    Emotion:
+      type: string
+      description: 환호, 한숨, 긴장, 웅성
+      enum: [CHEER, SIGH, TENSE, BUZZ]
+
+    TeamSummary:
+      type: object
+      required: [code, shortName, fullName, mainColor]
+      properties:
+        code: { type: string, example: samsung }
+        shortName: { type: string, example: 삼성 }
+        fullName: { type: string, example: 삼성 라이온즈 }
+        mainColor: { type: string, description: 팀 색. 색 코드는 와이어프레임 때 정한다, example: 파랑 }
+
+    SeasonInfo:
+      type: object
+      required: [season, asOf, final]
+      properties:
+        season: { type: integer, example: 2026 }
+        asOf: { type: string, format: date, description: 기준 날짜, example: '2026-10-03' }
+        final:
+          type: boolean
+          description: |
+            시즌 최종 기록인지. 그 시즌 한국시리즈 우승 기록이 있으면 true.
+            화면은 true면 "2026 시즌 최종", false면 "2026-07-01 기준"으로 쓴다 (AC-F1-18)
+          example: true
+
+    StandingsResponse:
+      allOf:
+        - $ref: '#/components/schemas/SeasonInfo'
+        - type: object
+          required: [teams]
+          properties:
+            teams:
+              type: array
+              description: 승률 순 (rank 오름차순)
+              items: { $ref: '#/components/schemas/StandingRow' }
+
+    StandingRow:
+      type: object
+      required: [rank, team, games, wins, losses, draws, winPct, gamesBehind, streak, teamAvg, teamEra, koreanSeriesWinner]
+      properties:
+        rank: { type: integer, example: 2 }
+        team: { $ref: '#/components/schemas/TeamSummary' }
+        games: { type: integer, example: 144 }
+        wins: { type: integer, example: 83 }
+        losses: { type: integer, example: 58 }
+        draws: { type: integer, example: 3 }
+        winPct: { type: number, example: 0.589 }
+        gamesBehind: { type: number, example: 8.0 }
+        streak: { type: string, example: 4패 }
+        teamAvg: { type: number, description: 팀 타율, example: 0.273 }
+        teamEra: { type: number, description: 팀 평균자책점, example: 4.31 }
+        koreanSeriesWinner: { type: boolean, description: 그 시즌 한국시리즈 우승팀인지 (AC-F1-02), example: true }
+
+    TeamDetail:
+      type: object
+      required: [code, shortName, fullName, city, mainColor, officialSiteUrl, championships, featuredPlayers, cheerSongs, stadium]
+      properties:
+        code: { type: string, example: samsung }
+        shortName: { type: string, example: 삼성 }
+        fullName: { type: string, example: 삼성 라이온즈 }
+        city: { type: string, example: 대구 }
+        mainColor: { type: string, example: 파랑 }
+        officialSiteUrl: { type: string, format: uri, example: 'https://www.samsunglions.com' }
+        description:
+          type: string
+          nullable: true
+          description: 특징 "이 팀은 어떤 팀?". null이면 화면은 "준비 중"
+        cheerCulture:
+          type: string
+          nullable: true
+          description: 응원 문화 설명. null이면 화면은 "준비 중"
+        championships: { $ref: '#/components/schemas/Championships' }
+        featuredPlayers:
+          type: object
+          required: [season, players]
+          properties:
+            season: { type: integer, nullable: true, description: 고른 해. 아직 없으면 null, example: 2026 }
+            players:
+              type: array
+              description: FRANCHISE, BATTER, PITCHER 순. 아직 없으면 [] (AC-F1-17)
+              items: { $ref: '#/components/schemas/FeaturedPlayer' }
+        cheerSongs:
+          type: object
+          required: [teamSongs, playerSongs]
+          properties:
+            teamSongs:
+              type: array
+              description: 팀 응원가 (1개). 아직 없으면 []
+              items: { $ref: '#/components/schemas/CheerSong' }
+            playerSongs:
+              type: array
+              description: 대표 타자 응원가. 투수 응원가는 없다 (D-061, AC-F1-05)
+              items: { $ref: '#/components/schemas/CheerSong' }
+        stadium: { $ref: '#/components/schemas/Stadium' }
+
+    Championships:
+      type: object
+      required: [count, years]
+      properties:
+        count: { type: integer, description: 지금 구단 기준 우승 횟수. 현대는 세지 않는다 (AC-F1-03), example: 8 }
+        years:
+          type: array
+          description: 오래된 순. 그때 이름이 지금과 다르면 nameThen에 담는다
+          items:
+            type: object
+            required: [year, nameThen]
+            properties:
+              year: { type: integer, example: 1985 }
+              nameThen: { type: string, example: 삼성 라이온즈 }
+              note: { type: string, nullable: true, example: 당시 제도상 우승 }
+
+    FeaturedPlayer:
+      type: object
+      required: [category, name, positionGroup, reason, searchUrl]
+      properties:
+        category: { type: string, enum: [FRANCHISE, BATTER, PITCHER], example: FRANCHISE }
+        name: { type: string, example: 구자욱 }
+        positionGroup: { type: string, enum: [PITCHER, BATTER], example: BATTER }
+        reason: { type: string, description: 내가 쓴 고른 이유 }
+        searchUrl:
+          type: string
+          format: uri
+          description: '"선수 이름 + 팀 정식 이름" 네이버 검색 (새 탭)'
+          example: 'https://search.naver.com/search.naver?query=%EA%B5%AC%EC%9E%90%EC%9A%B1+%EC%82%BC%EC%84%B1+%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88'
+
+    CheerSong:
+      type: object
+      required: [title, youtubeUrl]
+      properties:
+        title: { type: string, example: 팀 응원가 }
+        playerName: { type: string, nullable: true, description: 선수 응원가면 선수 이름 }
+        youtubeUrl: { type: string, format: uri, description: 구단 공식 채널 영상만, example: 'https://www.youtube.com/watch?v=xxxxxxxxxxx' }
+
+    Stadium:
+      type: object
+      required: [name, menus]
+      properties:
+        name: { type: string, example: 대구삼성라이온즈파크 }
+        note: { type: string, nullable: true, description: '예: 2027 시즌부터 새 잠실 돔구장 공사 기간에 쓴다' }
+        sharedWith:
+          type: array
+          description: 같은 구장을 쓰는 다른 팀 (LG·두산, AC-F1-07)
+          items: { $ref: '#/components/schemas/TeamSummary' }
+        menus:
+          type: array
+          description: 대표 메뉴 3~5개. 아직 없으면 [] (AC-F1-17)
+          items:
+            type: object
+            required: [menuName, shopName, description, mapSearchUrl]
+            properties:
+              menuName: { type: string }
+              shopName: { type: string }
+              description: { type: string }
+              myNote: { type: string, nullable: true, description: 가 본 구장의 내 경험 한 줄 }
+              mapSearchUrl:
+                type: string
+                format: uri
+                description: '"구장 이름 + 매장 이름" 네이버 지도 검색 (새 탭, AC-F1-06)'
+                example: 'https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC%20%EB%A7%A4%EC%9E%A5'
+
+    LeaderboardResponse:
+      allOf:
+        - $ref: '#/components/schemas/SeasonInfo'
+        - type: object
+          required: [stat, statName, group, players]
+          properties:
+            stat: { $ref: '#/components/schemas/StatCode' }
+            statName: { type: string, example: 홈런 }
+            group: { type: string, enum: [BATTER, PITCHER], example: BATTER }
+            players:
+              type: array
+              description: rank 오름차순. 동률은 같은 rank로 모두 (5명보다 많을 수 있다)
+              items: { $ref: '#/components/schemas/LeaderRow' }
+
+    LeaderRow:
+      type: object
+      required: [rank, name, team, value, valueText, searchUrl]
+      properties:
+        rank: { type: integer, example: 1 }
+        name: { type: string, example: 디아즈 }
+        team: { $ref: '#/components/schemas/TeamSummary' }
+        value: { type: number, description: 계산용. 이닝 172 2/3 → 172.667 (AC-F1-10), example: 50 }
+        valueText: { type: string, description: 화면 표기 그대로, example: '50' }
+        guide:
+          type: object
+          nullable: true
+          description: 기준표 구간. 기준표가 없는 부문이면 null (AC-F1-09)
+          required: [grade, label]
+          properties:
+            grade: { type: integer, description: 1이 가장 높은 등급, example: 1 }
+            label: { type: string, description: 한 줄 표현 }
+        searchUrl: { type: string, format: uri, description: '"선수 이름 + 팀 정식 이름" 네이버 검색 (새 탭)' }
+
+    StatGuidesResponse:
+      type: object
+      required: [basisSeason, batter, pitcher]
+      properties:
+        basisSeason: { type: integer, description: '화면 표시 "2026 KBO 기준" (AC-F1-12)', example: 2026 }
+        batter:
+          type: array
+          items: { $ref: '#/components/schemas/StatGuide' }
+        pitcher:
+          type: array
+          items: { $ref: '#/components/schemas/StatGuide' }
+
+    StatGuide:
+      type: object
+      required: [stat, statName, better, bands]
+      properties:
+        stat: { $ref: '#/components/schemas/StatCode' }
+        statName: { type: string, example: 타율 }
+        better: { type: string, enum: [HIGH, LOW], description: HIGH 높을수록 좋음, LOW 낮을수록 좋음 (평균자책점·WHIP) }
+        bands:
+          type: array
+          description: grade 오름차순 (좋은 구간부터)
+          items:
+            type: object
+            required: [grade, minValue, label, explanation]
+            properties:
+              grade: { type: integer, example: 1 }
+              minValue: { type: number, description: 구간 시작 (포함), example: 0.3 }
+              maxValue: { type: number, nullable: true, description: 구간 끝 (포함하지 않음). null이면 끝이 없음 }
+              label: { type: string }
+              explanation: { type: string }
+
+    DocListResponse:
+      type: object
+      required: [docs]
+      properties:
+        docs:
+          type: array
+          items: { $ref: '#/components/schemas/DocSummary' }
+
+    DocSummary:
+      type: object
+      required: [slug, title, kind, who]
+      properties:
+        slug: { type: string, example: batted-ball-out }
+        title: { type: string, example: 타구가 아웃이 되는 조건 }
+        kind: { $ref: '#/components/schemas/DocKind' }
+        who:
+          type: array
+          items: { $ref: '#/components/schemas/Who' }
+          example: [BATTER, FIELDER]
+
+    DocDetail:
+      type: object
+      required: [slug, title, kind, definition, explanation, scene, who, emotions, related]
+      properties:
+        slug: { type: string, example: batted-ball-out }
+        title: { type: string, example: 타구가 아웃이 되는 조건 }
+        kind: { $ref: '#/components/schemas/DocKind' }
+        definition: { type: string, description: 정의 }
+        explanation: { type: string, description: 짧은 풀이 }
+        scene: { type: string, description: 이런 장면에서 (D-053) }
+        meme: { type: string, nullable: true, description: 밈. null이면 화면에서 숨긴다 (AC-F1-14) }
+        who:
+          type: array
+          items: { $ref: '#/components/schemas/Who' }
+        emotions:
+          type: array
+          items: { $ref: '#/components/schemas/Emotion' }
+        related:
+          type: array
+          description: 관련 문서. 있는 문서만 (AC-F1-15)
+          items:
+            type: object
+            required: [slug, title]
+            properties:
+              slug: { type: string, example: force-out-tag-out }
+              title: { type: string, example: 포스 아웃과 태그 아웃 }
