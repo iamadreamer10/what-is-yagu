@@ -74,3 +74,4 @@
 | D-067 | 대표 선수 규칙의 빈틈: 투수·타자가 TOP 3에 없을 때와 동률일 때 | `specs/003-2주차-설계/decisions.md` |
 | D-068 | 콘텐츠는 레포의 `content/`에 CSV·Markdown으로 두고, 앱이 시작할 때 통째로 넣는다 | `specs/003-2주차-설계/decisions.md` |
 | D-069 | 전체 설계: ERD·API 목록·배포 아키텍처 (전체 수준) | `specs/003-2주차-설계/decisions.md` |
+| D-070 | 야구 기본 문서는 뉴비가 실제로 마주치는 규칙까지 다룬다 | `specs/003-2주차-설계/decisions.md` |

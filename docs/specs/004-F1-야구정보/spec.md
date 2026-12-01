@@ -1,8 +1,8 @@
 # F1 야구 정보 상세 명세
 
-- 상태: 명세 때 칸 승인 (나, 2026-12-01). 상세 설계 때 칸(5 데이터, 7 상태 코드, 4 화면 상세, 10 테스트 목록)은 아직이다.
+- 상태: 명세 때 칸 승인, 상세 설계 칸(5 데이터, 7 상태 코드, 10 테스트 목록) 승인 (나, 2026-12-01). 4 화면 상세와 `api.yaml`은 아직이다.
 - 개요: `docs/design/features.md`의 F1
-- 근거 결정: D-036, D-038, D-046~D-049, D-053, D-057~D-067
+- 근거 결정: D-036, D-038, D-046~D-049, D-053, D-057~D-070
 - 같이 보는 파일: `api.yaml` (API 상세, 나중에), `wireframe/` (화면, 나중에), `docs/design/erd.md` (ERD 그림)
 
 ## 1. 목적 (명세 때)
@@ -22,6 +22,22 @@
   - 부문별 TOP 5: 타자 8개, 투수 7개 부문 (D-049). 선수 기록에 등급과 한 줄 표현. 선수 이름을 누르면 네이버 검색 새 탭 (D-046)
 - **기록 읽는 법:** 1차 스탯 기준표(타자·투수 각 4~5개), 규정타석·규정이닝 설명, "한 단계 더"(OPS·WAR) (D-048)
 - **야구 기본:** 규칙, 용어, 경기 흐름, 포지션. 한 개념에 한 문서(정의, 짧은 풀이, 이런 장면에서, 밈, 꼬리표). "누가" 꼬리표로 묶어 둘러본다 (D-049, D-053)
+
+### 야구 기본 문서 범위 (D-070)
+
+뉴비가 경기장이나 중계에서 실제로 마주치는 것을 기본으로 넣는다. 자주 나오지 않거나 설명이 긴 규칙은 "한 단계 더"로 미룬다.
+
+| 묶음 | 기본 (MVP) | 한 단계 더 (나중에) |
+| --- | --- | --- |
+| 투수와 타자 | 스트라이크·볼, 볼넷, 삼진, 몸에 맞는 공, 파울, 낫아웃, 자동 투구 판정(ABS), 피치클락 | 보크, 부정 투구 |
+| 타자와 야수 | **타구가 아웃이 되는 조건**, 안타·장타·홈런, 땅볼·뜬공·직선타, 포스 아웃과 태그 아웃, 병살, 희생번트·희생플라이, 실책 | 야수 선택, 인필드 플라이, 삼중살 |
+| 주루 | 도루, 태그업, 진루타, 견제, 스리피트 라인 | 주루 방해, 어필 플레이 |
+| 작전 | 번트, 고의사구, 대타·대주자 | 히트앤드런, 수비 시프트 |
+| 경기 흐름 | 9이닝·초말, 연장·무승부, 투수 교체, 비디오 판독, 우천 취소 | 콜드게임, 서스펜디드 게임 |
+| 포지션 | 내야·외야·포수·지명타자, 선발·중간계투·마무리 | 셋업맨, 오프너 |
+
+- **타구가 아웃이 되는 조건**은 타자와 야수 묶음의 중심 문서다. 공이 땅에 닿기 전에 잡으면(뜬공·직선타·파울 플라이) 타자가 아웃이고, 땅에 한 번이라도 닿은 공(땅볼, 바운드 포구)은 잡아도 아웃이 아니어서 1루로 먼저 던져야 한다는 차이를 장면 예시로 보여 준다. 포스 아웃·태그 아웃, 병살, 태그업, 희생플라이 문서가 이 문서에서 갈라진다.
+- 기본은 약 36개 문서다. 콘텐츠 상한(10h) 안에 드는지는 쓰면서 보고, 넘치면 "한 단계 더"로 옮긴다 (자를 순서 1, D-057).
 - **KBO 리그 운영:** 구단 수, 정규시즌 구조, 순위 정하는 방식, 가을야구, 일정
 - 다루는 시기: 구단 정보는 2015년 이후만. 한국시리즈 우승 기록만 1982년부터 모두 (D-059, D-060)
 
@@ -80,7 +96,141 @@
 
 ## 5. 데이터 (상세 설계 때)
 
-(상세 설계 때 채운다. 엔티티 후보는 `features.md` F1의 12개다.)
+> 승인 (나, 2026-12-01). 관계 그림은 `docs/design/erd.md`. 모든 표는 `content/`에서 통째로 적재한다 (D-068).
+> 고정 목록(기록 부문, 꼬리표, 대표 선수 묶음, 문서 종류)은 DB 표가 아니라 코드의 enum으로 둔다. 바뀔 일이 드물고, 바뀌면 코드와 콘텐츠를 같은 PR로 고친다.
+
+### Team (`content/teams/teams.csv`)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| id | bigint | 예 | 내부 키 (밖으로 내보내지 않는다) |
+| code | varchar(20) | 예 | 자연 키, 영문 소문자: kt, samsung, lg, doosan, kia, ssg, lotte, hanwha, nc, kiwoom |
+| short_name | varchar(20) | 예 | KT, 삼성 … (원자료가 팀을 가리키는 이름) |
+| full_name | varchar(50) | 예 | KT 위즈 … |
+| city | varchar(20) | 예 | 연고지 |
+| stadium_id | bigint | 예 | 홈구장 |
+| main_color | varchar(50) | 예 | 지금은 색 이름. 색 코드는 와이어프레임 때 |
+| official_site_url | varchar(200) | 예 | |
+| description | text | 아니오 | 특징 "이 팀은 어떤 팀?" (3주차 구단 서술). 비면 "준비 중" |
+| cheer_culture | text | 아니오 | 응원 문화 설명. 비면 "준비 중" |
+
+### Stadium (`teams.csv`의 home_stadium에서 만든다)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| id | bigint | 예 | |
+| name | varchar(50) | 예 | 유일. 예: 잠실 종합운동장 주경기장 (임시) |
+| note | varchar(200) | 아니오 | 예: 2027 시즌부터 새 잠실 돔구장 공사 기간에 쓴다 |
+
+### StadiumMenu (`content/teams/stadium_menus.csv`, 아직)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| id | bigint | 예 | |
+| stadium_id | bigint | 예 | |
+| menu_name | varchar(50) | 예 | 메뉴 이름 |
+| shop_name | varchar(50) | 예 | 매장 이름. 지도 검색어는 "구장 이름 + 매장 이름"으로 만든다 (AC-F1-06) |
+| description | varchar(200) | 예 | 한 줄 설명 |
+| my_note | varchar(200) | 아니오 | 가 본 구장의 내 경험 한 줄 |
+| display_order | int | 예 | |
+
+### CheerSong (`content/teams/cheer_songs.csv`, 아직)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| id | bigint | 예 | |
+| team_id | bigint | 예 | |
+| player_id | bigint | 아니오 | 비면 팀 응원가. 있으면 타자만 (투수 응원가 없음, D-061) |
+| title | varchar(100) | 예 | |
+| youtube_url | varchar(200) | 예 | 구단 공식 채널 영상만. 적재 때 youtube.com·youtu.be 주소인지 검사한다 |
+
+### Player (`content/teams/players.csv`, 아직. 대표 선수·응원가·기록에 나오는 선수만)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| id | bigint | 예 | |
+| name | varchar(30) | 예 | |
+| team_id | bigint | 예 | 지금 소속 |
+| position_group | enum | 예 | PITCHER, BATTER |
+| is_foreign | boolean | 예 | 대표 선수에서 뺀다 (D-061) |
+
+- 자연 키는 **이름 + 지금 팀**이다. 원자료가 선수를 이렇게 가리킨다. 같은 팀에 동명이인이 생기면 그때 `players.csv`에 구분 칸을 더한다.
+- 등번호는 넣지 않는다. 화면에서 쓰는 곳이 없다.
+
+### PlayerStat (`content/records/<시즌>/batting_top5.csv`, `pitching_top5.csv`)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| id | bigint | 예 | |
+| player_id | bigint | 예 | |
+| team_id | bigint | 예 | 기록을 낼 때 팀 |
+| season | int | 예 | 2026 |
+| as_of | date | 예 | 기준 날짜. 2026은 정규시즌 마지막 날 |
+| stat | enum | 예 | AVG, HR, RBI, R, SB, OBP, SLG, OPS / ERA, W, HLD, SV, SO, IP, WHIP |
+| rank | int | 예 | 동률은 같은 숫자 |
+| value | numeric(7,3) | 예 | 계산·등급용. 이닝은 172 2/3 → 172.667 |
+| value_text | varchar(20) | 예 | 화면 표기 그대로 (".371", "172 2/3") |
+
+### TeamStanding (`content/records/<시즌>/team_standings.csv`)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| id | bigint | 예 | |
+| team_id | bigint | 예 | |
+| season, as_of | int, date | 예 | |
+| rank | int | 예 | 정규시즌 승률 순 (D-058) |
+| games, wins, losses, draws | int | 예 | 적재 때 승+패+무 = 경기 수인지 검사한다 |
+| win_pct | numeric(4,3) | 예 | |
+| games_behind | numeric(4,1) | 예 | |
+| streak | varchar(10) | 예 | "10승" |
+| team_avg, team_era | numeric(4,3), numeric(4,2) | 예 | 팀 타율, 팀 평균자책점 |
+
+### KoreanSeriesWinner (`content/teams/korean_series_winners.csv`)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| year | int | 예 | PK. 1982~ 빠진 해가 없어야 한다 (적재 때 검사) |
+| team_id | bigint | 아니오 | 지금 구단. 현대는 비운다 (D-060) |
+| winner_name_then | varchar(50) | 예 | 그때 이름 |
+| note | varchar(200) | 아니오 | 예: 1985 당시 제도상 우승 |
+
+### FeaturedPlayer (`content/teams/featured_players.csv`, 아직. D-065~D-067 스크립트 결과를 내가 확인해 넣는다)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| id | bigint | 예 | |
+| season | int | 예 | 고른 해 |
+| team_id | bigint | 예 | |
+| category | enum | 예 | FRANCHISE, BATTER, PITCHER. (season, team_id, category)는 하나뿐 |
+| player_id | bigint | 예 | 외국인이면 적재 실패 |
+| reason | varchar(300) | 예 | 내가 쓴 고른 이유 |
+
+### StatGuide (`content/stat-guides/stat_guides.csv`, 아직. 내가 쓴다, D-048)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| id | bigint | 예 | |
+| stat | enum | 예 | PlayerStat의 stat과 같은 목록 (기준표에 넣는 4~5개씩) |
+| basis_season | int | 예 | "2026 KBO 기준" |
+| better | enum | 예 | HIGH(높을수록 좋음), LOW(평균자책점·WHIP) |
+| min_value | numeric(7,3) | 예 | 구간 시작 (포함) |
+| max_value | numeric(7,3) | 아니오 | 구간 끝 (포함하지 않음). 비면 끝이 없음 |
+| grade | int | 예 | 1이 가장 높은 등급 |
+| label | varchar(50) | 예 | 한 줄 표현 (예: "응원가에 홈런 안 붙음") |
+| explanation | varchar(300) | 예 | 짧은 풀이 |
+
+- 같은 stat의 구간은 겹치거나 비면 안 된다 (적재 때 검사, AC-F1-20).
+
+### Document (`content/docs/basics/*.md`, `content/docs/league/*.md`)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| id | bigint | 예 | |
+| slug | varchar(60) | 예 | 자연 키, 파일 이름과 같다 |
+| kind | enum | 예 | BASICS, LEAGUE, STAT_MORE(한 단계 더) |
+| title | varchar(60) | 예 | 머리말 |
+| definition | text | 예 | 본문 "정의" |
+| explanation | text | 예 | 본문 "풀이" |
+| scene | text | 예 | 본문 "이런 장면에서" (D-053) |
+| meme | text | 아니오 | 본문 "밈". 없으면 화면에서 숨긴다 |
+| related_slugs | text[] | 아니오 | 머리말. 적재 때 모두 있는 slug인지 검사한다 (AC-F1-15, 20) |
+| display_order | int | 예 | 목록 순서 |
+
+### DocumentTag (문서 머리말)
+| 필드 | 타입 | 필수 | 설명 |
+| --- | --- | --- | --- |
+| document_id | bigint | 예 | |
+| tag_type | enum | 예 | WHO, EMOTION |
+| value | enum | 예 | WHO: PITCHER, BATTER, RUNNER, FIELDER, UMPIRE_BENCH, STANDS / EMOTION: CHEER(환호), SIGH(한숨), TENSE(긴장), BUZZ(웅성) |
 
 ## 6. 콘텐츠 (명세 때)
 
@@ -113,7 +263,27 @@
 
 ### 상태 코드 (API마다)
 
-(상세 설계 때 채운다.)
+> 한 줄이 테스트 하나다 (principles 3.7). 에러 응답은 `api.md`의 공통 형식(`code`, `message`, `traceId`).
+
+| API | 상황 | 상태 코드 | 응답 |
+| --- | --- | --- | --- |
+| `GET /api/standings` | 시즌 없이 | 200 | 가장 최근 시즌 10개 팀, 우승팀 표시, `season`·`asOf` |
+| `GET /api/standings` | `season=2026` | 200 | 같음 |
+| `GET /api/standings` | 기록이 없는 시즌 (`season=1999`) | 404 | `NOT_FOUND` |
+| `GET /api/standings` | 숫자가 아닌 시즌 (`season=abc`) | 400 | `BAD_REQUEST` |
+| `GET /api/teams/{code}` | 있는 팀 | 200 | 팀 상세 |
+| `GET /api/teams/{code}` | 대표 선수·메뉴가 아직 없는 팀 | 200 | 빈 목록 (에러가 아니다, AC-F1-17) |
+| `GET /api/teams/{code}` | 없는 팀 | 404 | `NOT_FOUND` |
+| `GET /api/leaderboards/{stat}` | 있는 부문 | 200 | TOP 5(동률 모두), 등급·한 줄, 검색 링크, `season`·`asOf` |
+| `GET /api/leaderboards/{stat}` | 없는 부문 (`/xyz`) | 404 | `NOT_FOUND` |
+| `GET /api/leaderboards/{stat}` | 기록이 없는 시즌 | 404 | `NOT_FOUND` |
+| `GET /api/stat-guides` | — | 200 | 타자·투수 기준표, `basisSeason` |
+| `GET /api/docs` | 거르기 없이 | 200 | 모든 문서 목록 |
+| `GET /api/docs` | `kind=BASICS&who=PITCHER` | 200 | 거른 목록 (없으면 빈 목록) |
+| `GET /api/docs` | 없는 kind·who 값 | 400 | `BAD_REQUEST` |
+| `GET /api/docs/{slug}` | 있는 문서 | 200 | 문서와 관련 문서 (제목·slug) |
+| `GET /api/docs/{slug}` | 없는 문서 | 404 | `NOT_FOUND` |
+| 모든 API | 처리 중 예상 못 한 오류 | 500 | `INTERNAL_ERROR`, 서버 로그에 같은 traceId |
 
 ## 8. 수용 기준 (명세 때)
 
@@ -151,11 +321,38 @@
 | ID | 시나리오 | 조건 → 기대 결과 | 층 | 우선순위 |
 | --- | --- | --- | --- | --- |
 | AC-F1-16 | 공통 | 없는 id로 요청하면 → 404와 traceId가 담긴 공통 에러 응답 | L3 | (나중에) |
+| AC-F1-20 | 공통 | 콘텐츠를 넣을 때 → 원자료 검사(승+패+무 = 경기 수, 팀 이름이 팀 표에 있음, 1982~ 우승 연도 빠짐없음, 기준표 구간 겹침·빔 없음, 대표 선수에 외국인 없음, 관련 slug가 있음)에서 틀리면 무엇이 틀렸는지 알려 준다 | L1 | (나중에) |
+| AC-F1-21 | 공통 | 콘텐츠 적재가 실패하면 → 앱이 뜨지 않고 DB의 이전 콘텐츠가 그대로다 (반쯤 넣지 않는다, D-069) | L2 | (나중에) |
 | AC-F1-17 | S1 | 대표 선수·구장 메뉴가 비어 있으면 → 빈 목록과 "준비 중" 표시용 상태가 나온다 (에러가 아니다) | L3 | (나중에) |
 
 ## 10. 테스트 목록 (상세 설계 때)
 
-(상세 설계 때 채운다.)
+> 수용 기준에서 뽑았다. 테스트 이름 앞에 AC ID를 붙이고 기능 태그 `@Tag("F1")`를 단다. 우선순위는 4단계 작업 생성 때 매긴다 (principles 3.3).
+> 상태 코드 표의 줄은 L3 테스트 하나씩이다. 아래에는 수용 기준으로 묶어 적는다.
+
+| 테스트 | 층 | 수용 기준 |
+| --- | --- | --- |
+| 순위표가 승률 순 10개 팀이고 숫자가 원자료와 같다 | L3 | AC-F1-01 |
+| 우승팀 표시가 1위 팀과 따로 붙는다 | L3 | AC-F1-02 |
+| 우승 횟수가 우승 목록에서 센 값과 같고, 현대는 세지 않는다 | L2 | AC-F1-03 |
+| 대표 선수 3명과 이유가 나오고 외국인이 없다 | L3 | AC-F1-04 |
+| 응원가가 팀 1개 + 타자뿐이다 | L3 | AC-F1-05 |
+| 지도 검색 링크가 "구장 이름 + 매장 이름"이다 | L1 | AC-F1-06 |
+| LG·두산이 같은 구장·메뉴를 받는다 | L2 | AC-F1-07 |
+| TOP 5가 동률을 모두 담는다 | L3 | AC-F1-08 |
+| 등급 계산: 구간 안, 경계값, HIGH·LOW 방향 | L1 | AC-F1-09 |
+| 이닝 "172 2/3" 읽기 | L1 | AC-F1-10 |
+| 선수 검색 링크가 "이름 + 팀 정식 이름"이다 | L1 | AC-F1-11 |
+| 기준표에 기준 시즌이 붙는다 | L3 | AC-F1-12 |
+| 문서 목록을 kind·who로 거른다 | L3 | AC-F1-13 |
+| 문서에 정의·풀이·장면이 있고 밈은 있을 때만 | L3 | AC-F1-14 |
+| 관련 문서가 있는 문서로만 이어진다 | L2 | AC-F1-15 |
+| 없는 자원은 404 + traceId | L3 | AC-F1-16 |
+| 대표 선수·메뉴가 비어도 200과 빈 목록 | L3 | AC-F1-17 |
+| 순위표·TOP 5에 season·asOf가 있다 | L3 | AC-F1-18 |
+| 대표 선수 뽑기: 빈도 → 최고 순위 → 득표 합, 다른 팀 시절 제외, 투수·타자 후보 대체 | L1 | AC-F1-19 |
+| 콘텐츠 검사가 틀린 원자료를 잡는다 (승+패+무 ≠ 경기, 없는 팀 이름, 빠진 우승 연도, 구간 겹침, 외국인 대표 선수, 없는 관련 slug) | L1 | AC-F1-20 |
+| 콘텐츠 적재가 실패하면 앱이 뜨지 않고 이전 표가 그대로다 | L2 | AC-F1-21 |
 
 ## 11. 평가 질문 연결 (명세 때)
 
@@ -165,7 +362,7 @@
 
 - 팀 특징("이 팀은 어떤 팀?")의 근거: 관중 수, 팀 기록, 우승 횟수 같은 공개 숫자 + 내 해석 (제안만 됨). 팀 서술 때(3주차) 정한다.
 - 기록 기준표: 부문(타자·투수 각 4~5개)과 구간, 한 줄 표현. 내가 쓴다 (D-048). 콘텐츠 시간 상한도 함께 정한다.
-- 경기 규칙을 어디까지 알려 줄지(예: 인필드 플라이, 보크, 태그업, 피치클락, ABS)와 야구 기본 문서 목록·개수: F1 상세 설계 때 정한다 (나, 2026-12-01). 개념 목록(0-④)은 그 결과로 채운다.
+- ~~경기 규칙을 어디까지 알려 줄지~~ → 2번 "야구 기본 문서 범위"로 정했다 (D-070). 개념 목록(0-④)은 이 표로 채운다.
 - 리그 운영 설명을 어디까지 할지 (2h 안).
 - ~~팀 순위표를 `GET /teams`에 합칠지, `GET /standings`로 따로 둘지~~ → `GET /api/standings`로 따로 둔다. 선수 상세 API는 두지 않는다 (D-069).
 - 시즌이 바뀔 때(2027) 기록·대표 선수를 어떻게 바꿔 넣을지: 2-1 콘텐츠 넣는 방법과 함께.
