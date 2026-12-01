@@ -75,7 +75,22 @@ EC2 1대 (docker compose)
 - 레포의 OpenAPI 파일이 원본이다. 기능 상세 설계를 승인할 때 AI가 Notion에 옮긴다. Notion에서는 직접 고치지 않는다.
 - Notion은 API 명세만 다룬다. 진행 상태는 GitHub Issues에서만 관리한다.
 
-### 2.5 폴더 구조 (D-026)
+### 2.5 폴더 구조 (D-026, D-072)
+
+레포는 모노레포 하나다 (D-072).
+
+```
+what-is-yagu/
+├─ backend/     Spring Boot (Java 21)
+├─ frontend/    React + Vite
+├─ content/     서비스 콘텐츠 (D-068, content/README.md)
+├─ deploy/      docker-compose.yml, nginx 설정, .env.example
+├─ docs/        아래
+├─ tools/       스크립트 (AI 사용량, 설문 집계, 대표 선수 뽑기)
+└─ .github/     workflow, Issue·PR 템플릿
+```
+
+- 줄바꿈은 `.gitattributes`로 LF에 고정한다. CI는 경로로 나눈다: `backend/**`·`content/**` → 백엔드, `frontend/**` → 프론트.
 
 ```
 docs/
