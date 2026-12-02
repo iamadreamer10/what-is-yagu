@@ -62,7 +62,7 @@
 | 4-1 | 레포 구조 정하기: 모노레포로 backend/frontend를 나눌지 | 결정 | 나 결정 | 1-1 | 2주차로 넘김 → 결정 (D-072, 12-01) |
 | 4-2 | Spring 프로젝트 생성, 헬스체크 API와 테스트 1개 | 코드 | AI | 4-1 | 2주차로 넘김 → 완료 (#1, D-073, 12-02) |
 | 4-3 | CI 뼈대: GitHub Actions에서 빌드·테스트 자동 실행 (develop은 CI만, main은 CI + 배포, D-031) | workflow 파일 | AI | 4-2 | 2주차로 넘김 → 백엔드 CI 완료 (#3, D-074, 12-02). 프론트 CI·main 배포는 남음 |
-| 4-4 | GitHub 설정: develop 브랜치 생성·기본 브랜치 지정, 라벨, Projects 보드, main·develop 보호 (대원칙 완료 후) | GitHub 설정 | AI (`gh`) → 나 확인 | 1-4, `gh` 설치 | 2주차로 넘김 → main·develop 보호 완료 (#5, D-075, 12-02). Projects 보드는 확인 못 함 |
+| 4-4 | GitHub 설정: develop 브랜치 생성·기본 브랜치 지정, 라벨, Projects 보드, main·develop 보호 (대원칙 완료 후) | GitHub 설정 | AI (`gh`) → 나 확인 | 1-4, `gh` 설치 | 2주차로 넘김 → main·develop 보호 완료 (#5, D-075, 12-02). Projects 보드는 아직 없음 (12-02 확인) |
 
 ## 진행 흐름
 
