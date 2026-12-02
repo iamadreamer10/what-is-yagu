@@ -78,3 +78,4 @@
 | D-071 | 야구 정보 화면 상세와 API 상세: 시즌 최종 판정, 기준표 없는 부문, 모바일 먼저 | `specs/003-2주차-설계/decisions.md` |
 | D-072 | 레포는 모노레포 하나로 두고 backend·frontend·content·deploy를 나란히 둔다 | `specs/003-2주차-설계/decisions.md` |
 | D-073 | 빌드 도구는 Gradle Kotlin DSL, Spring Boot는 4.2.0으로 한다 | `specs/003-2주차-설계/decisions.md` |
+| D-074 | 백엔드 CI는 Temurin 21, 실패 요약은 workflow 안 스크립트로 만든다 | `specs/003-2주차-설계/decisions.md` |

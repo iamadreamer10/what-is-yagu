@@ -277,3 +277,19 @@
   - 기능 태그(`@Tag`)로 관련 테스트만 골라 돌리는 설정(principles 3.6)이 Maven보다 간단하다. (출처: AI)
 - 고르지 않은 이유: Groovy DSL은 타입 검사가 없다. Maven은 XML이 길고 태그별 실행 설정이 번거롭다.
 - 결과: (나중에)
+
+## D-074 백엔드 CI는 Temurin 21, 실패 요약은 workflow 안 스크립트로 만든다
+- 날짜: 2026-12-02
+- 상태: 유효
+- 문제: 백엔드 CI workflow(Issue #3)에서 JDK 배포판, 테스트 실패 요약을 보여 주는 방식, 액션 버전 고정 방식 (출처: AI 제안 → 나 결정 / 영향도: 낮음)
+- 옵션:
+  - JDK: Temurin / Zulu
+  - 실패 요약: 외부 리포트 액션(dorny/test-reporter 등) / workflow 안의 짧은 Python 스크립트 / Gradle 기본 출력만
+- 선택:
+  - JDK는 Temurin 21.
+  - 실패 요약은 workflow 안의 Python 스크립트로, 실패한 테스트의 클래스·이름·메시지 첫 줄만 실행 요약에 쓴다. 전체 HTML 리포트는 실패할 때만 7일간 파일로 올린다.
+  - 액션은 메이저 버전으로 고정한다 (checkout v7, setup-java v6, setup-gradle v6, upload-artifact v7).
+- 근거:
+  - Temurin은 setup-java 예제의 기본값이라 참고 자료가 가장 많다. Zulu와 기능 차이는 이 프로젝트에 없다. (출처: AI)
+  - 외부 리포트 액션은 체크 쓰기 권한이 필요하다. 스크립트는 레포 읽기 권한만으로 되고, 실패 요약만 보인다는 원칙(principles 3.6)을 그대로 따른다. (출처: AI)
+- 결과: (나중에)
