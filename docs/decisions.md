@@ -81,3 +81,4 @@
 | D-074 | 백엔드 CI는 Temurin 21, 실패 요약은 workflow 안 스크립트로 만든다 | `specs/003-2주차-설계/decisions.md` |
 | D-075 | develop·main은 Ruleset으로 보호하고, 관리자 우회는 문서 직접 커밋에만 쓴다 | `specs/003-2주차-설계/decisions.md` |
 | D-076 | Projects 보드는 상태 세 칸과 주차 선택 필드로 구성한다 | `specs/003-2주차-설계/decisions.md` |
+| D-077 | 범위는 그대로 두고 끝을 7주차로 늦춘다. 주차 번호는 스터디 주차에 맞춘다 | `specs/003-2주차-설계/decisions.md` |
