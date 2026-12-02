@@ -262,3 +262,18 @@
   - CI는 경로로 나눈다: `backend/**`·`content/**` → 백엔드 빌드·테스트, `frontend/**` → 프론트 빌드 (4-3에서 만든다).
 - 근거: EC2 1대에 한 번에 배포하는 구조(D-069)라 나눌 이유가 없다. 운영 부담을 늘리지 않는다는 기준(D-017)과 맞다. 코드와 콘텐츠를 같은 PR로 고친다는 규칙(spec 5번)을 지키기 쉽다. (출처: AI 제안 → 나 결정)
 - 결과: (나중에)
+
+## D-073 빌드 도구는 Gradle Kotlin DSL, Spring Boot는 4.2.0으로 한다
+- 날짜: 2026-12-02
+- 상태: 유효
+- 문제: 대원칙 1.3에 "프로젝트 생성 때 정한다"로 남겨 둔 빌드 도구와, D-022의 Spring Boot 버전 (출처: AI 제안 → 나 결정 / 영향도: 낮음)
+- 옵션: Gradle Kotlin DSL / Gradle Groovy DSL / Maven
+- 선택: Gradle Kotlin DSL. Spring Boot 4.2.0.
+  - 4.2.0은 2026-12-02 기준 Spring Initializr의 최신 안정 버전이다. Spring AI 지원 범위(4.0.0 이상 4.3.0 미만) 안이다 (D-022).
+  - 헬스체크는 Actuator health를 `/api/health`로 연결한다. 다른 Actuator 엔드포인트는 열지 않는다.
+  - 테스트 DB는 운영과 같은 `pgvector/pgvector:pg17` 이미지를 Testcontainers로 띄운다.
+- 근거:
+  - Gradle Kotlin DSL은 Spring Initializr 기본값이라 AI가 다룬 예시가 가장 많고, 설정 오타를 타입 검사로 일찍 잡는다 (D-017). (출처: AI)
+  - 기능 태그(`@Tag`)로 관련 테스트만 골라 돌리는 설정(principles 3.6)이 Maven보다 간단하다. (출처: AI)
+- 고르지 않은 이유: Groovy DSL은 타입 검사가 없다. Maven은 XML이 길고 태그별 실행 설정이 번거롭다.
+- 결과: (나중에)
