@@ -264,7 +264,7 @@
 
 ## D-031 브랜치는 develop과 main을 둔다
 - 날짜: 2026-11-13
-- 상태: 유효
+- 상태: 일부 대체됨 (D-075)
 - 문제: 브랜치 전략과 main 보호 시점 (출처: AI 제안(GitHub Flow) → 나 결정 / 영향도: 중간)
 - 옵션: A GitHub Flow (main + 작업 브랜치) / B develop + main
 - 선택: B. 본문은 `docs/principles.md` 4.5.

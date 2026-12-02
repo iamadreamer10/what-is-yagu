@@ -262,4 +262,4 @@ feat/12-요약 ─PR→ develop ─(릴리스)→ main ─→ EC2 자동 배포 
 - 작업 브랜치: `feat/`, `fix/`, `test/`, `docs/`, `chore/` + Issue 번호 + 요약
 - 기본 브랜치는 `develop`으로 한다. PR의 `Closes #번호`는 기본 브랜치에 병합될 때만 Issue를 닫는다.
 - 릴리스(develop → main)는 내가 결정한다. 첫 릴리스는 `v0.1.0`.
-- main과 develop 직접 반영 금지(브랜치 보호)는 대원칙이 완료된 뒤부터 적용한다. 그 전까지 문서는 main에 바로 커밋한다.
+- main과 develop은 Ruleset으로 보호한다: PR 필수(승인 0명, 내가 병합 버튼을 누르는 것이 승인), 필수 체크 `build-and-test`, 강제 push·삭제 금지. 레포 관리자만 우회할 수 있고, 우회로 develop에 직접 커밋하는 건 문서(`docs/`)만이다. 코드·workflow·`content/`는 항상 PR을 거친다. (D-075)
