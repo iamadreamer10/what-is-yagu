@@ -17,7 +17,7 @@
 
 | # | 작업 | 산출물 | 담당 | 선행 | 상태 |
 | --- | --- | --- | --- | --- | --- |
-| 1 | 첫 배포: AWS EC2 + Docker Compose + 배포 workflow. 지금 있는 백엔드 헬스체크로 먼저 띄우고, 화면은 나오는 대로 반영한다 (5~8h) | `deploy/`, workflow | 나 / AI | AWS 결제 알림(D-020) 설정 | 예정 |
+| 1 | 첫 배포: AWS EC2 + Docker Compose + 배포 workflow. 지금 있는 백엔드 헬스체크로 먼저 띄우고, 화면은 나오는 대로 반영한다 (5~8h) | `deploy/`, workflow | 나 / AI | AWS 결제 알림(D-020) 설정 | 진행 중 (12-03 수동 배포 완료, 헬스체크 응답. 자동 배포 workflow 남음) |
 | 2 | 프론트 CI: React + Vite 뼈대, 빌드·테스트 workflow (2~3h) | `frontend/`, workflow | 나 / AI | — | 예정 |
 | 3 | 와이어프레임: 승인된 프롬프트로 Stitch 실행 (2~3h) | `docs/specs/004-F1-야구정보/wireframe/` | 나 | — | 예정 |
 | 4 | DB·content 불러오기: 엔티티와 CSV·Markdown 시작 시 적재 (6~8h) | 백엔드 코드, 테스트 | 나 / AI | — | 예정 |
