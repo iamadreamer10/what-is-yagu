@@ -18,7 +18,7 @@
 | 영역 | 선택 | 결정 |
 | --- | --- | --- |
 | 백엔드 | Java 21 + Spring Boot 4.2.0 (Spring AI와 호환되는 최신 안정 버전), Gradle Kotlin DSL | D-009, D-022, D-073 |
-| 프론트엔드 | React + Vite (SPA). 정적 파일을 nginx로 서빙 | D-018 |
+| 프론트엔드 | React + Vite (SPA). 정적 파일을 nginx로 서빙. TypeScript, Tailwind CSS, 테스트는 Vitest | D-018, D-079 |
 | DB | PostgreSQL + pgvector. 형태가 바뀌는 데이터는 JSONB | D-019 |
 | 인프라 | AWS EC2 1대 + Docker Compose (nginx, Spring Boot, PostgreSQL). 무료 플랜 크레딧 안에서 운영 | D-020 |
 | CI/CD | GitHub Actions. develop은 CI만, main은 CI + EC2 배포 | D-021, D-031 |
@@ -38,7 +38,6 @@ EC2 1대 (docker compose)
 | 항목 | 정할 곳 |
 | --- | --- |
 | LLM 제공사, 임베딩 방식, 근거 문서 형식 | 1주차 작업표 3-2 (F1 기술 가정) |
-| 프론트엔드 언어·스타일링 | 프론트 프로젝트 생성 때. 빌드 도구는 정했다 (D-073) |
 | EC2 인스턴스 타입 (메모리 2GB 이상) | AWS 플랜 확인 후. 레지스트리는 GHCR로 정했다 (D-069) |
 
 ## 2. 산출물 형식과 도구 (D-014, D-016, D-023~D-026, D-030, D-032)
