@@ -83,3 +83,4 @@
 | D-076 | Projects 보드는 상태 세 칸과 주차 선택 필드로 구성한다 | `specs/003-2주차-설계/decisions.md` |
 | D-077 | 범위는 그대로 두고 끝을 7주차로 늦춘다. 주차 번호는 스터디 주차에 맞춘다 | `specs/003-2주차-설계/decisions.md` |
 | D-078 | 취업으로 스터디 참석이 안 돼, 주간 보고는 주말 작업 정리로 바꾸고 끝 날짜를 2027년 3~4월로 늦춘다 | `specs/005-4주차-개발/decisions.md` |
+| D-079 | 프론트는 TypeScript와 Tailwind CSS로 만들고, 테스트는 Vitest로 한다 | `specs/005-4주차-개발/decisions.md` |
