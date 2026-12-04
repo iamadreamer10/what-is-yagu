@@ -86,3 +86,4 @@
 | D-079 | 프론트는 TypeScript와 Tailwind CSS로 만들고, 테스트는 Vitest로 한다 | `specs/005-4주차-개발/decisions.md` |
 | D-080 | 서버는 시드니 리전의 t3.small 한 대로 한다 | `specs/005-4주차-개발/decisions.md` |
 | D-081 | 콘텐츠 표는 Hibernate 자동 생성으로 만들고, 시작할 때 검사한 뒤 한 트랜잭션으로 통째로 바꾼다 | `specs/005-4주차-개발/decisions.md` |
+| D-082 | 자동 배포는 서버가 5분마다 새 이미지를 가져가는 방식으로 한다 | `specs/005-4주차-개발/decisions.md` |
