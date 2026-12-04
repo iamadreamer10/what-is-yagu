@@ -1,10 +1,21 @@
-// 뼈대 화면. 실제 화면은 와이어프레임 뒤에 만든다.
+import { Navigate, Route, Routes } from 'react-router'
+import Layout from './components/Layout'
+import { ComingSoon, NotFoundPage } from './pages/Placeholder'
+import Top5Page from './pages/Top5Page'
+
 function App() {
   return (
-    <main className="mx-auto max-w-3xl px-4 py-8">
-      <h1 className="text-2xl font-bold md:text-4xl">야구!게뭔데</h1>
-      <p className="mt-2 text-gray-600">야구를 처음 보는 사람을 위한 입문 서비스</p>
-    </main>
+    <Routes>
+      <Route element={<Layout />}>
+        {/* 홈 화면을 만들기 전까지는 완성된 화면으로 보낸다 */}
+        <Route index element={<Navigate to="/top5" replace />} />
+        <Route path="top5" element={<Top5Page />} />
+        <Route path="basics" element={<ComingSoon />} />
+        <Route path="league" element={<ComingSoon />} />
+        <Route path="guide" element={<ComingSoon />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Route>
+    </Routes>
   )
 }
 
