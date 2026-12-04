@@ -1,11 +1,11 @@
-short_name,full_name,city,home_stadium,main_color,official_site,verify
-KT,KT 위즈,수원,수원 KT위즈파크,검정·빨강,https://www.ktwiz.co.kr,
-삼성,삼성 라이온즈,대구,대구삼성라이온즈파크,파랑,https://www.samsunglions.com,
-KIA,KIA 타이거즈,광주,광주-기아 챔피언스 필드,빨강·검정,https://www.tigers.co.kr,
-LG,LG 트윈스,서울,잠실 종합운동장 주경기장 (임시),빨강·검정,https://www.lgtwins.com,2027 시즌부터 새 잠실 돔구장 공사 기간 동안 쓴다 (잠실야구장은 쓰지 않음). 정식 이름이 따로 없어 이 이름으로 쓴다
-두산,두산 베어스,서울,잠실 종합운동장 주경기장 (임시),남색,https://www.doosanbears.com,2027 시즌부터 새 잠실 돔구장 공사 기간 동안 쓴다 (잠실야구장은 쓰지 않음). 정식 이름이 따로 없어 이 이름으로 쓴다
-SSG,SSG 랜더스,인천,인천SSG랜더스필드,빨강,https://www.ssglanders.com,
-롯데,롯데 자이언츠,부산,사직야구장,남색·빨강,https://www.giantsclub.com,
-NC,NC 다이노스,창원,창원NC파크,남색·금색,https://www.ncdinos.com,
-한화,한화 이글스,대전,대전 한화생명 볼파크,주황,https://www.hanwhaeagles.co.kr,
-키움,키움 히어로즈,서울,고척스카이돔,버건디,https://www.heroesbaseball.co.kr,
+code,short_name,full_name,city,home_stadium,main_color,official_site,verify
+kt,KT,KT 위즈,수원,수원 KT위즈파크,검정·빨강,https://www.ktwiz.co.kr,
+samsung,삼성,삼성 라이온즈,대구,대구삼성라이온즈파크,파랑,https://www.samsunglions.com,
+kia,KIA,KIA 타이거즈,광주,광주-기아 챔피언스 필드,빨강·검정,https://www.tigers.co.kr,
+lg,LG,LG 트윈스,서울,잠실 종합운동장 주경기장 (임시),빨강·검정,https://www.lgtwins.com,2027 시즌부터 새 잠실 돔구장 공사 기간 동안 쓴다 (잠실야구장은 쓰지 않음). 정식 이름이 따로 없어 이 이름으로 쓴다
+doosan,두산,두산 베어스,서울,잠실 종합운동장 주경기장 (임시),남색,https://www.doosanbears.com,2027 시즌부터 새 잠실 돔구장 공사 기간 동안 쓴다 (잠실야구장은 쓰지 않음). 정식 이름이 따로 없어 이 이름으로 쓴다
+ssg,SSG,SSG 랜더스,인천,인천SSG랜더스필드,빨강,https://www.ssglanders.com,
+lotte,롯데,롯데 자이언츠,부산,사직야구장,남색·빨강,https://www.giantsclub.com,
+nc,NC,NC 다이노스,창원,창원NC파크,남색·금색,https://www.ncdinos.com,
+hanwha,한화,한화 이글스,대전,대전 한화생명 볼파크,주황,https://www.hanwhaeagles.co.kr,
+kiwoom,키움,키움 히어로즈,서울,고척스카이돔,버건디,https://www.heroesbaseball.co.kr,

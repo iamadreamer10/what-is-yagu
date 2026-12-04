@@ -4,7 +4,7 @@
 > 항목: 1. 기술스택 / 2. 산출물 형식과 도구 / 3. 테스트 / 4. AI 사용 원칙
 > 이 문서는 결정 기록을 모은 요약이다. 이유와 고르지 않은 선택지는 각 결정(D-xxx)을 본다.
 
-## 1. 기술스택 (D-009, D-017~D-022, D-031)
+## 1. 기술스택 (D-009, D-017~D-022, D-031, D-073)
 
 ### 1.1 고르는 기준
 
@@ -17,8 +17,8 @@
 
 | 영역 | 선택 | 결정 |
 | --- | --- | --- |
-| 백엔드 | Java 21 + Spring Boot (Spring AI와 호환되는 최신 안정 버전) | D-009, D-022 |
-| 프론트엔드 | React + Vite (SPA). 정적 파일을 nginx로 서빙 | D-018 |
+| 백엔드 | Java 21 + Spring Boot 4.2.0 (Spring AI와 호환되는 최신 안정 버전), Gradle Kotlin DSL | D-009, D-022, D-073 |
+| 프론트엔드 | React + Vite (SPA). 정적 파일을 nginx로 서빙. TypeScript, Tailwind CSS, 테스트는 Vitest | D-018, D-079 |
 | DB | PostgreSQL + pgvector. 형태가 바뀌는 데이터는 JSONB | D-019 |
 | 인프라 | AWS EC2 1대 + Docker Compose (nginx, Spring Boot, PostgreSQL). 무료 플랜 크레딧 안에서 운영 | D-020 |
 | CI/CD | GitHub Actions. develop은 CI만, main은 CI + EC2 배포 | D-021, D-031 |
@@ -38,8 +38,6 @@ EC2 1대 (docker compose)
 | 항목 | 정할 곳 |
 | --- | --- |
 | LLM 제공사, 임베딩 방식, 근거 문서 형식 | 1주차 작업표 3-2 (F1 기술 가정) |
-| 빌드 도구, 프론트엔드 언어·스타일링 | 4-2 (프로젝트 생성) |
-| EC2 인스턴스 타입 (메모리 2GB 이상) | AWS 플랜 확인 후. 레지스트리는 GHCR로 정했다 (D-069) |
 
 ## 2. 산출물 형식과 도구 (D-014, D-016, D-023~D-026, D-030, D-032)
 
@@ -262,4 +260,4 @@ feat/12-요약 ─PR→ develop ─(릴리스)→ main ─→ EC2 자동 배포 
 - 작업 브랜치: `feat/`, `fix/`, `test/`, `docs/`, `chore/` + Issue 번호 + 요약
 - 기본 브랜치는 `develop`으로 한다. PR의 `Closes #번호`는 기본 브랜치에 병합될 때만 Issue를 닫는다.
 - 릴리스(develop → main)는 내가 결정한다. 첫 릴리스는 `v0.1.0`.
-- main과 develop 직접 반영 금지(브랜치 보호)는 대원칙이 완료된 뒤부터 적용한다. 그 전까지 문서는 main에 바로 커밋한다.
+- main과 develop은 Ruleset으로 보호한다: PR 필수(승인 0명, 내가 병합 버튼을 누르는 것이 승인), 필수 체크 `build-and-test`, 강제 push·삭제 금지. 레포 관리자만 우회할 수 있고, 우회로 develop에 직접 커밋하는 건 문서(`docs/`)만이다. 코드·workflow·`content/`는 항상 PR을 거친다. (D-075)

@@ -31,8 +31,7 @@ flowchart LR
 
     repo -->|"PR, push"| actions
     actions -->|"main만: 이미지 빌드"| ghcr
-    actions -->|"main만: SSH 배포"| ec2
-    ghcr -->|"docker compose pull"| ec2
+    ghcr -->|"5분마다 pull"| ec2
 ```
 
 ## 구성 요소
@@ -42,7 +41,7 @@ flowchart LR
 | nginx | React 빌드 결과(정적 파일)를 내보내고, `/api`만 Spring Boot로 넘긴다. HTTPS를 맡는다 | 프론트엔드 이미지 안에 nginx와 정적 파일을 같이 담는다 |
 | Spring Boot | API. 시작할 때 이미지 안의 `content/`를 읽어 콘텐츠 표를 통째로 바꾼다 (D-068) | 적재가 실패하면 앱이 뜨지 않게 한다. 반쯤 들어간 콘텐츠로 서비스하지 않는다 |
 | PostgreSQL | 콘텐츠 표 (erd.md) | MVP에는 사용자 데이터가 없다. 그래도 컨테이너를 다시 만들 때 사라지지 않게 볼륨에 둔다 |
-| GitHub Actions | develop: 빌드·테스트만. main: 빌드·테스트 → 이미지 빌드·올리기 → EC2에서 `docker compose pull && up -d` | D-021, D-031 |
+| GitHub Actions | develop: 빌드·테스트만. main: 빌드·테스트 → 이미지 빌드·올리기. 배포는 서버가 5분마다 새 이미지를 가져가 반영한다(`deploy/update.sh`, cron) | D-021, D-031, D-082 |
 | GHCR | Docker 이미지 저장소 | 아래 "정할 것" |
 
 ## 콘텐츠가 서비스에 나가는 길
@@ -59,7 +58,7 @@ content/ 고침 → PR → CI (CSV 형식·교차 검증 테스트) → 사람 �
 
 - 로그: 컨테이너 로그(docker)에 남긴다. 에러 응답의 `traceId`를 로그에도 같이 찍어, 트러블슈팅 때 이 값으로 찾는다 (principles 3.8). 따로 로그 수집 서버는 두지 않는다 (서버·도구 개수를 늘리지 않는다, D-017).
 - 확인: 배포 뒤 Actions가 `GET /api/health`를 불러 살아 있는지 본다.
-- 비밀값(DB 비밀번호, SSH 키)은 GitHub Secrets와 EC2의 `.env`에만 둔다. 레포에 넣지 않는다.
+- 비밀값(DB 비밀번호)은 EC2의 `.env`에만 둔다. 레포에 넣지 않는다.
 
 ## 확장판에서 바뀌는 곳
 

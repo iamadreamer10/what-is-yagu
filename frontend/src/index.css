@@ -1,0 +1,46 @@
+@import 'tailwindcss';
+
+/* 디자인 시스템 (docs/specs/004-F1-야구정보/wireframe/design-system.md)을 옮긴 것.
+   구단 색 코드는 Stitch가 정한 값이라 실제 구단 색과 맞는지 확인이 필요하다. */
+@theme {
+  --font-sans: 'Noto Sans KR', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: 'Source Code Pro', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  --color-accent: #1d4ed8;
+  --color-primary: #0037b0;
+  --color-primary-tint: #efefff;
+  --color-tier-1: #0037b0;
+  --color-tier-2: #436cf5;
+  --color-tier-3: #91a7ff;
+  --color-tier-4: #dce1ff;
+  --color-gold-strip: #d97706;
+  --color-gold-tint: #fef3c7;
+  --color-on-gold-tint: #92400e;
+
+  --color-bg: #faf8ff;
+  --color-card: #ffffff;
+  --color-surface-low: #f3f2fe;
+  --color-surface: #ededf9;
+  --color-ink: #1a1b23;
+  --color-ink-soft: #434655;
+  --color-outline: #747686;
+  --color-line: #c4c5d7;
+  --color-error: #ba1a1a;
+
+  --color-team-kia: #ea0029;
+  --color-team-samsung: #074ca1;
+  --color-team-lg: #c30452;
+  --color-team-doosan: #131230;
+  --color-team-kt: #111111;
+  --color-team-ssg: #ce0e2d;
+  --color-team-lotte: #041e42;
+  --color-team-hanwha: #fc4e00;
+  --color-team-nc: #315288;
+  --color-team-kiwoom: #570514;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}

@@ -1,0 +1,109 @@
+# 백엔드 CI: backend/ 빌드와 테스트 (D-021, D-072, D-074, D-075)
+name: backend
+
+# 경로 필터는 트리거에 걸지 않는다. 브랜치 보호의 필수 체크라서, 문서만 바뀐 PR에서도
+# 체크가 끝나야 병합할 수 있기 때문이다. 바뀐 경로는 job 안에서 보고 빌드 여부를 정한다 (D-075)
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [develop, main]
+
+permissions:
+  contents: read
+
+# 같은 브랜치에 새 커밋이 오면 이전 실행은 취소한다
+concurrency:
+  group: backend-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: build-and-test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      # backend/**, content/**, 이 workflow 파일이 바뀌었는지 본다 (D-072, D-075)
+      - name: Detect changes
+        id: changes
+        working-directory: .
+        env:
+          EVENT: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+          PUSH_AFTER: ${{ github.sha }}
+        run: |
+          if [ "$EVENT" = "pull_request" ]; then
+            range="$PR_BASE...$PR_HEAD"
+          elif [ -n "$PUSH_BEFORE" ] && ! echo "$PUSH_BEFORE" | grep -qE '^0+$'; then
+            range="$PUSH_BEFORE..$PUSH_AFTER"
+          else
+            echo "비교할 이전 커밋이 없어 빌드한다"
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --name-only "$range" | grep -qE '^(backend/|content/|\.github/workflows/backend\.yml$)'; then
+            echo "backend=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "backend=false" >> "$GITHUB_OUTPUT"
+            echo "## 백엔드 빌드 건너뜀" >> "$GITHUB_STEP_SUMMARY"
+            echo "backend/, content/, workflow 파일이 바뀌지 않았다." >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - uses: actions/setup-java@v6
+        if: steps.changes.outputs.backend == 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      # Gradle 배포판·의존성 캐시. 기본 브랜치(develop)에서만 캐시를 저장하고, 다른 브랜치·PR은 읽기만 한다
+      - uses: gradle/actions/setup-gradle@v6
+        if: steps.changes.outputs.backend == 'true'
+
+      # 컴파일 + 전체 테스트. ubuntu 러너에 Docker가 있어 Testcontainers(AC-COM-01)가 그대로 돈다
+      - name: Build
+        if: steps.changes.outputs.backend == 'true'
+        run: ./gradlew build
+
+      # 실패한 테스트의 이름과 메시지만 실행 요약에 쓴다 (principles 3.6)
+      - name: Test failure summary
+        if: failure()
+        shell: python3 {0}
+        run: |
+          import glob, os
+          import xml.etree.ElementTree as ET
+
+          rows = []
+          for path in glob.glob("build/test-results/**/*.xml", recursive=True):
+              for case in ET.parse(path).getroot().iter("testcase"):
+                  for tag in ("failure", "error"):
+                      node = case.find(tag)
+                      if node is not None:
+                          msg = (node.get("message") or node.text or "").strip().splitlines()
+                          first = (msg[0][:300] if msg else "").replace("|", "/")
+                          rows.append(f"| `{case.get('classname')}` | `{case.get('name')}` | {first} |")
+
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              if rows:
+                  out.write(f"## 실패한 테스트 {len(rows)}개\n\n| 클래스 | 테스트 | 메시지 |\n| --- | --- | --- |\n")
+                  out.write("\n".join(rows) + "\n")
+              else:
+                  out.write("## 테스트 실패 없음\n\n테스트 전 단계(컴파일 등)에서 실패했다. Build 단계 로그를 본다.\n")
+
+      # 전체 리포트는 필요할 때만 내려받아 본다
+      - name: Upload test report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-report
+          path: backend/build/reports/tests/
+          retention-days: 7

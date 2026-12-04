@@ -234,7 +234,7 @@ components:
       required: [season, asOf, final]
       properties:
         season: { type: integer, example: 2026 }
-        asOf: { type: string, format: date, description: 기준 날짜, example: '2026-10-03' }
+        asOf: { type: string, format: date, description: 기준 날짜, example: '2026-10-12' }
         final:
           type: boolean
           description: |

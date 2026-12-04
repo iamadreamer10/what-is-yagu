@@ -77,3 +77,13 @@
 | D-070 | 야구 기본 문서는 뉴비가 실제로 마주치는 규칙까지 다룬다 | `specs/003-2주차-설계/decisions.md` |
 | D-071 | 야구 정보 화면 상세와 API 상세: 시즌 최종 판정, 기준표 없는 부문, 모바일 먼저 | `specs/003-2주차-설계/decisions.md` |
 | D-072 | 레포는 모노레포 하나로 두고 backend·frontend·content·deploy를 나란히 둔다 | `specs/003-2주차-설계/decisions.md` |
+| D-073 | 빌드 도구는 Gradle Kotlin DSL, Spring Boot는 4.2.0으로 한다 | `specs/003-2주차-설계/decisions.md` |
+| D-074 | 백엔드 CI는 Temurin 21, 실패 요약은 workflow 안 스크립트로 만든다 | `specs/003-2주차-설계/decisions.md` |
+| D-075 | develop·main은 Ruleset으로 보호하고, 관리자 우회는 문서 직접 커밋에만 쓴다 | `specs/003-2주차-설계/decisions.md` |
+| D-076 | Projects 보드는 상태 세 칸과 주차 선택 필드로 구성한다 | `specs/003-2주차-설계/decisions.md` |
+| D-077 | 범위는 그대로 두고 끝을 7주차로 늦춘다. 주차 번호는 스터디 주차에 맞춘다 | `specs/003-2주차-설계/decisions.md` |
+| D-078 | 취업으로 스터디 참석이 안 돼, 주간 보고는 주말 작업 정리로 바꾸고 끝 날짜를 2027년 3~4월로 늦춘다 | `specs/005-4주차-개발/decisions.md` |
+| D-079 | 프론트는 TypeScript와 Tailwind CSS로 만들고, 테스트는 Vitest로 한다 | `specs/005-4주차-개발/decisions.md` |
+| D-080 | 서버는 시드니 리전의 t3.small 한 대로 한다 | `specs/005-4주차-개발/decisions.md` |
+| D-081 | 콘텐츠 표는 Hibernate 자동 생성으로 만들고, 시작할 때 검사한 뒤 한 트랜잭션으로 통째로 바꾼다 | `specs/005-4주차-개발/decisions.md` |
+| D-082 | 자동 배포는 서버가 5분마다 새 이미지를 가져가는 방식으로 한다 | `specs/005-4주차-개발/decisions.md` |
