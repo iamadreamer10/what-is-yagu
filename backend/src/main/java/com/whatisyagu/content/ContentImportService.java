@@ -1,0 +1,102 @@
+package com.whatisyagu.content;
+
+import com.whatisyagu.content.ContentSet.StandingRow;
+import com.whatisyagu.content.ContentSet.StatRow;
+import com.whatisyagu.content.ContentSet.TeamRow;
+import com.whatisyagu.content.ContentSet.WinnerRow;
+import com.whatisyagu.domain.KoreanSeriesWinner;
+import com.whatisyagu.domain.Player;
+import com.whatisyagu.domain.PlayerStat;
+import com.whatisyagu.domain.Stadium;
+import com.whatisyagu.domain.Team;
+import com.whatisyagu.domain.TeamStanding;
+import jakarta.persistence.EntityManager;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+/**
+ * content/ 를 읽어 콘텐츠 표를 통째로 바꾼다 (D-068).
+ * 먼저 전부 읽고 검사한 다음에, 한 트랜잭션에서 지우고 넣는다.
+ * 어느 단계든 실패하면 이전 표가 그대로 남는다 (AC-F1-21).
+ */
+@Service
+public class ContentImportService {
+
+    private static final Logger log = LoggerFactory.getLogger(ContentImportService.class);
+
+    private final EntityManager em;
+
+    public ContentImportService(EntityManager em) {
+        this.em = em;
+    }
+
+    @Transactional
+    public void importFrom(Path contentDir) {
+        ContentSet set = ContentParser.parse(contentDir);
+        deleteAll();
+        persist(set);
+        log.info("콘텐츠 적재 완료: 팀 {}, 우승 {}, 순위 {}, 선수 기록 {} ({})", set.teams().size(),
+                set.winners().size(), set.standings().size(), set.stats().size(), contentDir.toAbsolutePath());
+    }
+
+    /** 가리키는 쪽(자식) 표부터 지운다. */
+    private void deleteAll() {
+        em.createQuery("delete from PlayerStat").executeUpdate();
+        em.createQuery("delete from Player").executeUpdate();
+        em.createQuery("delete from TeamStanding").executeUpdate();
+        em.createQuery("delete from KoreanSeriesWinner").executeUpdate();
+        em.createQuery("delete from Team").executeUpdate();
+        em.createQuery("delete from Stadium").executeUpdate();
+        em.flush();
+        em.clear();
+    }
+
+    private void persist(ContentSet set) {
+        Map<String, Stadium> stadiums = new LinkedHashMap<>();
+        Map<String, Team> teams = new HashMap<>();
+        for (TeamRow row : set.teams()) {
+            // 같은 구장을 쓰는 팀(LG·두산)은 구장 하나를 같이 가리킨다 (AC-F1-07)
+            Stadium stadium = stadiums.get(row.stadiumName());
+            if (stadium == null) {
+                stadium = new Stadium(row.stadiumName(), row.stadiumNote());
+                em.persist(stadium);
+                stadiums.put(row.stadiumName(), stadium);
+            }
+            Team team = new Team(row.code(), row.shortName(), row.fullName(), row.city(), stadium,
+                    row.mainColor(), row.officialSiteUrl());
+            em.persist(team);
+            teams.put(row.shortName(), team);
+        }
+
+        for (WinnerRow row : set.winners()) {
+            Team team = row.teamShortName() == null ? null : teams.get(row.teamShortName());
+            em.persist(new KoreanSeriesWinner(row.year(), team, row.winnerNameThen(), row.note()));
+        }
+
+        for (StandingRow row : set.standings()) {
+            em.persist(new TeamStanding(teams.get(row.teamShortName()), row.season(), row.asOf(), row.rank(),
+                    row.games(), row.wins(), row.losses(), row.draws(), row.winPct(), row.gamesBehind(),
+                    row.streak(), row.teamAvg(), row.teamEra()));
+        }
+
+        // 선수는 (이름, 지금 팀)으로 하나만 둔다
+        Map<String, Player> players = new HashMap<>();
+        for (StatRow row : set.stats()) {
+            String key = row.playerName() + "|" + row.teamShortName();
+            Player player = players.get(key);
+            if (player == null) {
+                player = new Player(row.playerName(), teams.get(row.teamShortName()), row.stat().group());
+                em.persist(player);
+                players.put(key, player);
+            }
+            em.persist(new PlayerStat(player, teams.get(row.teamShortName()), row.season(), row.asOf(),
+                    row.stat(), row.rank(), row.value(), row.valueText()));
+        }
+    }
+}

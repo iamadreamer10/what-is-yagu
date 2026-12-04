@@ -11,8 +11,11 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 RUN useradd --system --no-create-home app
 COPY --from=build /src/backend/build/libs/*.jar app.jar
+# 시작할 때 읽어 DB에 넣는 콘텐츠 (D-068)
+COPY content/ /app/content/
 USER app
 EXPOSE 8080
 # t3.small(메모리 2GB)에서 DB·nginx와 같이 돌기 때문에 힙을 제한한다
 ENV JAVA_TOOL_OPTIONS="-Xmx512m"
+ENV YAGU_CONTENT_PATH=/app/content
 ENTRYPOINT ["java", "-jar", "app.jar"]

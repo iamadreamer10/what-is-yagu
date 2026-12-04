@@ -85,3 +85,4 @@
 | D-078 | 취업으로 스터디 참석이 안 돼, 주간 보고는 주말 작업 정리로 바꾸고 끝 날짜를 2027년 3~4월로 늦춘다 | `specs/005-4주차-개발/decisions.md` |
 | D-079 | 프론트는 TypeScript와 Tailwind CSS로 만들고, 테스트는 Vitest로 한다 | `specs/005-4주차-개발/decisions.md` |
 | D-080 | 서버는 시드니 리전의 t3.small 한 대로 한다 | `specs/005-4주차-개발/decisions.md` |
+| D-081 | 콘텐츠 표는 Hibernate 자동 생성으로 만들고, 시작할 때 검사한 뒤 한 트랜잭션으로 통째로 바꾼다 | `specs/005-4주차-개발/decisions.md` |
