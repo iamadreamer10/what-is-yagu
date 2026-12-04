@@ -33,6 +33,19 @@ public enum StatCategory {
         return group;
     }
 
+    public String koreanName() {
+        return koreanName;
+    }
+
+    /** API 주소에 쓰는 영문 소문자 이름 (hr, era …). */
+    public String code() {
+        return name().toLowerCase();
+    }
+
+    public static Optional<StatCategory> fromCode(String code) {
+        return Arrays.stream(values()).filter(c -> c.code().equals(code)).findFirst();
+    }
+
     public static Optional<StatCategory> fromKorean(String name) {
         return Arrays.stream(values()).filter(c -> c.koreanName.equals(name)).findFirst();
     }
