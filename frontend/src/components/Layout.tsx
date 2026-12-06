@@ -1,16 +1,17 @@
-import { Link, NavLink, Outlet, useNavigate } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 
 // 아래 탭 4개. 화면이 아직 없는 것은 "준비 중" 화면으로 간다.
-const TABS = [
+const TABS: { to: string; label: string; also?: string }[] = [
   { to: '/basics', label: '야구 기본' },
   { to: '/league', label: '리그 운영' },
   { to: '/guide', label: '기록 읽는 법' },
-  { to: '/top5', label: '팀·선수' },
+  { to: '/standings', label: '팀·선수', also: '/top5' },
 ]
 
 /** 모든 화면에 같은 틀: 위 서비스 이름과 뒤로 가기, 아래 탭. 넓은 화면은 가운데 한 줄 폭. */
 export default function Layout() {
   const navigate = useNavigate()
+  const { pathname } = useLocation()
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-bg">
       <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-card px-4 py-3">
@@ -38,7 +39,9 @@ export default function Layout() {
             key={t.to}
             to={t.to}
             className={({ isActive }) =>
-              `py-3 text-center text-xs font-semibold ${isActive ? 'text-primary' : 'text-outline'}`
+              `py-3 text-center text-xs font-semibold ${
+                isActive || pathname === t.also ? 'text-primary' : 'text-outline'
+              }`
             }
           >
             {t.label}
