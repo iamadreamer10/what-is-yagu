@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { ApiError, fetchLeaderboard, type Leaderboard, type LeaderRow } from '../api/leaderboard'
 import { DEFAULT_STAT, findStat, STATS, type Group } from '../stats'
+import SectionTabs from '../components/SectionTabs'
 import { teamDotClass } from '../teamColors'
 
 type Result = { kind: 'ok'; data: Leaderboard } | { kind: 'notFound' } | { kind: 'error' }
@@ -44,7 +45,8 @@ export default function Top5Page() {
   const chips = STATS.filter((s) => s.group === stat.group)
   return (
     <div>
-      <h2 className="mb-3 text-xl font-bold">부문별 TOP 5</h2>
+      <h2 className="mb-3 text-xl font-bold">팀·선수</h2>
+      <SectionTabs />
 
       <div role="tablist" aria-label="타자 또는 투수" className="grid grid-cols-2 gap-1 rounded-lg bg-surface p-1">
         {(['BATTER', 'PITCHER'] as const).map((g) => (
