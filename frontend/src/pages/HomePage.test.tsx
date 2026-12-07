@@ -79,6 +79,40 @@ describe('홈 화면 (F1, L1)', () => {
     expect(screen.queryByText('←')).not.toBeInTheDocument()
   })
 
+  it('D-090 아래 탭 맨 앞에 홈이 있고, 홈에서만 켜진다', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, standings())))
+    const { unmount } = renderHome()
+    const nav = screen.getByRole('navigation', { name: '주 메뉴' })
+    const tabs = within(nav).getAllByRole('link')
+    expect(tabs.map((a) => a.textContent)).toEqual(['홈', '야구 기본', '리그 운영', '기록 읽는 법', '팀·선수'])
+    expect(tabs[0]).toHaveAttribute('aria-current', 'page')
+    await screen.findByRole('region', { name: '순위 미리보기' })
+    unmount()
+
+    render(
+      <MemoryRouter initialEntries={['/standings']}>
+        <App />
+      </MemoryRouter>,
+    )
+    const tabs2 = within(screen.getByRole('navigation', { name: '주 메뉴' })).getAllByRole('link')
+    expect(tabs2[0]).not.toHaveAttribute('aria-current')
+    await screen.findByText('2026 시즌 최종 기록')
+  })
+
+  it('D-090 아래 탭의 홈을 누르면 홈으로 오고, 화면을 옮기면 맨 위로 올라간다', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, standings())))
+    render(
+      <MemoryRouter initialEntries={['/standings']}>
+        <App />
+      </MemoryRouter>,
+    )
+    await screen.findByText('2026 시즌 최종 기록')
+    vi.mocked(window.scrollTo).mockClear()
+    await userEvent.setup().click(within(screen.getByRole('navigation', { name: '주 메뉴' })).getByRole('link', { name: '홈' }))
+    expect(await screen.findByRole('heading', { name: '야구, 이거 뭔데?' })).toBeInTheDocument()
+    expect(window.scrollTo).toHaveBeenCalledWith(0, 0)
+  })
+
   it('맨 위 서비스 이름을 누르면 다른 화면에서도 홈으로 온다', async () => {
     vi.stubGlobal('fetch', vi.fn(() => respond(200, standings())))
     render(

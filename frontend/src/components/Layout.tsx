@@ -1,7 +1,9 @@
+import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 
-// 아래 탭 4개. 화면이 아직 없는 것은 "준비 중" 화면으로 간다.
+// 아래 탭 5개 (D-090). 화면이 아직 없는 것은 "준비 중" 화면으로 간다.
 const TABS: { to: string; label: string; also?: string[] }[] = [
+  { to: '/', label: '홈' },
   { to: '/basics', label: '야구 기본' },
   { to: '/league', label: '리그 운영' },
   { to: '/guide', label: '기록 읽는 법' },
@@ -18,6 +20,10 @@ function parentOf(pathname: string): { to: string; label: string } | null {
 export default function Layout() {
   const { pathname } = useLocation()
   const parent = parentOf(pathname)
+  // 다른 화면으로 옮기면 맨 위에서 시작한다 (D-090)
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col bg-bg">
       <header className="sticky top-0 z-10 flex items-center gap-2 border-b border-line bg-card px-4 py-3">
@@ -35,14 +41,15 @@ export default function Layout() {
       </main>
       <nav
         aria-label="주 메뉴"
-        className="fixed inset-x-0 bottom-0 mx-auto grid max-w-md grid-cols-4 border-t border-line bg-card"
+        className="fixed inset-x-0 bottom-0 mx-auto grid max-w-md grid-cols-5 border-t border-line bg-card"
       >
         {TABS.map((t) => (
           <NavLink
             key={t.to}
             to={t.to}
+            end={t.to === '/'}
             className={({ isActive }) =>
-              `py-3 text-center text-xs font-semibold ${
+              `whitespace-nowrap py-3 text-center text-xs font-semibold ${
                 isActive || t.also?.some((p) => pathname.startsWith(p)) ? 'text-primary' : 'text-outline'
               }`
             }
