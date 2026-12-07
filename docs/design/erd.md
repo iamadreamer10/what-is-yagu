@@ -2,11 +2,11 @@
 
 > 상태: 승인 (나, 2026-12-01, 2주차 2-2). 전체 수준이다. 필드·요청/응답 상세는 기능 상세 설계 때 채운다.
 > 지금 상태 문서다. ERD 그림은 이 파일에만 둔다 (D-026). 그림에는 키(PK·FK·자연 키)와 관계를 가르는 칸만 적고, 나머지 필드는 기능 명세(`specs/<번호>-F1-…/spec.md` 5번)에 적는다.
-> 근거: `features.md` (승인 2026-12-01), D-058~D-068
+> 근거: `features.md` (승인 2026-12-01), D-058~D-068, D-086
 
 ## 한눈에 보기
 
-- MVP는 F1(야구 정보) 12개, F2(응원팀) 3개 엔티티다. F3(상황 검색)은 확장판이라 아래에 따로 둔다.
+- MVP는 F1(야구 정보) 11개, F2(응원팀) 3개 엔티티다. F3(상황 검색)은 확장판이라 아래에 따로 둔다.
 - **MVP의 모든 표는 콘텐츠 표다.** 앱이 시작할 때 `content/`를 읽어 통째로 바꾼다 (D-068). 사용자가 쓰는 데이터는 없다 (로그인 없음).
 - 그래서 API·화면은 자연 키(팀 `code`, 문서 `slug`)로 가리킨다. 내부 `id`는 다시 넣을 때마다 바뀔 수 있다.
 - 시즌마다 바뀌는 기록에는 `season`과 `as_of`(기준 날짜)를 둔다. 지금은 2026 최종 기록 한 벌이지만, 시즌 중 매일 넣는 방식(확장판)으로 바꿔도 구조가 그대로다 (spec 6번).
@@ -16,9 +16,7 @@
 ```mermaid
 erDiagram
     STADIUM ||--o{ TEAM : "홈구장 (LG·두산은 한 구장)"
-    STADIUM ||--o{ STADIUM_MENU : "대표 메뉴 3~5"
     TEAM ||--o{ CHEER_SONG : "팀 응원가 1"
-    PLAYER |o--o{ CHEER_SONG : "선수 응원가 (타자만)"
     TEAM ||--o{ PLAYER : "지금 소속"
     TEAM ||--o{ TEAM_STANDING : "시즌 순위"
     TEAM |o--o{ KOREAN_SERIES_WINNER : "우승 (해체 팀은 비움)"
@@ -40,14 +38,9 @@ erDiagram
         bigint id PK
         string name UK
     }
-    STADIUM_MENU {
-        bigint id PK
-        bigint stadium_id FK
-    }
     CHEER_SONG {
         bigint id PK
         bigint team_id FK
-        bigint player_id FK "비면 팀 응원가"
     }
     PLAYER {
         bigint id PK
@@ -114,9 +107,8 @@ erDiagram
 
 | 관계 | 왜 이렇게 | 결정 |
 | --- | --- | --- |
-| STADIUM을 TEAM에서 뺐다 | LG·두산이 한 구장을 쓴다. 메뉴를 두 번 적지 않는다 | D-064, AC-F1-07 |
+| STADIUM을 TEAM에서 뺐다 | LG·두산이 한 구장을 쓴다. 구장 정보를 두 번 적지 않는다 | AC-F1-07 |
 | KOREAN_SERIES_WINNER.team_id는 비워도 된다 | 현대 유니콘스(1998·2000·2003·2004)는 지금 구단이 없다. 우승 횟수는 저장하지 않고 센다 | D-060, AC-F1-03 |
-| CHEER_SONG.player_id는 비워도 된다 | 비면 팀 응원가, 있으면 선수 응원가. 투수 응원가는 없다 | D-061 |
 | PLAYER_STAT에 team_id를 따로 둔다 | 선수의 지금 팀(PLAYER.team_id)과 그 기록을 낼 때 팀이 다를 수 있다 (FA 이동) | — |
 | FEATURED_PLAYER는 시즌별이다 | 1년에 한 번 미리 뽑아 넣고, 해마다 기록으로 남는다. `(season, team_id, category)`는 하나뿐이다 | D-065~D-067 |
 | 올스타 팬 투표는 표가 없다 | 대표 선수를 뽑는 원자료일 뿐이다. `content/sources/`에만 둔다 | D-065 |
