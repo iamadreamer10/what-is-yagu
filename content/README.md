@@ -32,6 +32,7 @@ content/
 | `teams/korean_series_winners.csv` | 1982~2026 한국시리즈 우승팀 (그때 이름, 지금 구단) | AI 초안, 나 확인 |
 | `teams/featured_players.csv` | 팀마다 대표 선수 3명 (season, team, player, position_group, fact, source). 적은 순서가 화면 순서 (D-087) | 나 고름, AI 확인 (2026-12-07). 아직 적재하지 않음 |
 | `teams/team_notes.csv` | 팀 특이사항 (season, team, note, source) (D-087) | AI 초안, 나 지정 (2026-12-07). 아직 적재하지 않음 |
+| `teams/transfers.csv` | 기록을 낸 뒤 팀을 옮긴 선수 (player, from_team, to_team, source). 팀 상세의 TOP 5 선수에 반영 (D-088) | 나 지정 (2026-12-07). 다른 TOP 5 선수의 이동은 아직 확인 전 |
 | `sources/allstar_fan_votes.csv` | 2024~2026 올스타전 팬 투표 후보 전체 득표 (year, league, position, player, team, fan_votes, player_votes, total_score). 대표 선수 사실 한 줄의 출처로만 쓴다 (D-087) | 내가 준 이미지를 AI가 옮김. 2024 서호철 총점은 계산값 |
 
 - 같은 순위(동률)는 화면 그대로 같은 숫자로 두었다 (타점 4위 2명, 득점 5위 2명, 승 1위 2명·5위 3명, 홀드 3위 3명, WHIP 2위 2명). 그래서 부문에 따라 5명보다 많다.

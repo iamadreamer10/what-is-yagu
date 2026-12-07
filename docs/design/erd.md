@@ -115,7 +115,7 @@ erDiagram
 | --- | --- | --- |
 | STADIUM을 TEAM에서 뺐다 | LG·두산이 한 구장을 쓴다. 구장 정보를 두 번 적지 않는다 | AC-F1-07 |
 | KOREAN_SERIES_WINNER.team_id는 비워도 된다 | 현대 유니콘스(1998·2000·2003·2004)는 지금 구단이 없다. 우승 횟수는 저장하지 않고 센다 | D-060, AC-F1-03 |
-| PLAYER_STAT에 team_id를 따로 둔다 | 선수의 지금 팀(PLAYER.team_id)과 그 기록을 낼 때 팀이 다를 수 있다 (FA 이동) | — |
+| PLAYER_STAT에 team_id를 따로 둔다 | 선수의 지금 팀(PLAYER.team_id)과 그 기록을 낼 때 팀이 다를 수 있다 (FA 이동). 이적은 `content/teams/transfers.csv`에 적는다 | D-088 |
 | FEATURED_PLAYER는 시즌별이다 | 1년에 한 번 내가 골라 넣고, 해마다 기록으로 남는다. 팀마다 3명, `(season, team_id, player_id)`는 하나뿐이다 | D-065, D-087 |
 | 올스타 팬 투표는 표가 없다 | 사실 한 줄의 출처로만 쓴다. `content/sources/`에만 둔다 | D-087 |
 | DOCUMENT의 관련 문서 | 따로 표를 두지 않고 DOCUMENT에 관련 slug 목록 칸(배열)으로 둔다 | AC-F1-15 |

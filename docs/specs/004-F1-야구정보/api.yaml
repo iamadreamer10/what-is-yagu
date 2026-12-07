@@ -305,7 +305,7 @@ components:
           items: { type: string, example: '2027 시즌부터 구자욱 합류 (FA 8년 308억)' }
         topPlayers:
           type: array
-          description: 최근 시즌 부문별 TOP 5에 든 소속 선수 (AC-F1-22). 없으면 []
+          description: 최근 시즌 부문별 TOP 5에 든 지금 소속 선수 (이적 반영, AC-F1-22). 없으면 []
           items: { $ref: '#/components/schemas/TeamTopPlayer' }
         cheerSong:
           nullable: true

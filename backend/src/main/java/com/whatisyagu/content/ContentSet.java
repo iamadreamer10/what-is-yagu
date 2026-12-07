@@ -1,5 +1,6 @@
 package com.whatisyagu.content;
 
+import com.whatisyagu.domain.PositionGroup;
 import com.whatisyagu.domain.StatCategory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -10,7 +11,10 @@ record ContentSet(
         List<TeamRow> teams,
         List<WinnerRow> winners,
         List<StandingRow> standings,
-        List<StatRow> stats) {
+        List<StatRow> stats,
+        List<FeaturedRow> featured,
+        List<NoteRow> notes,
+        List<TransferRow> transfers) {
 
     record TeamRow(String code, String shortName, String fullName, String city, String stadiumName,
             String stadiumNote, String mainColor, String officialSiteUrl) {
@@ -27,5 +31,16 @@ record ContentSet(
 
     record StatRow(int season, LocalDate asOf, StatCategory stat, int rank, String playerName,
             String teamShortName, BigDecimal value, String valueText) {
+    }
+
+    record FeaturedRow(int season, String teamShortName, String playerName, PositionGroup group,
+            int displayOrder, String fact, String source) {
+    }
+
+    /** 기록을 낸 뒤 팀을 옮긴 선수 (D-088). */
+    record TransferRow(String playerName, String fromTeam, String toTeam) {
+    }
+
+    record NoteRow(int season, String teamShortName, String note, String source) {
     }
 }
