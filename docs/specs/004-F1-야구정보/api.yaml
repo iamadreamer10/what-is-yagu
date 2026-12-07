@@ -45,8 +45,8 @@ paths:
       tags: [TEAM]
       summary: 팀 상세
       description: |
-        기본 정보, 한국시리즈 우승 횟수·연도, 대표 선수 3명, 응원가, 홈구장과 대표 메뉴.
-        대표 선수·메뉴가 아직 없으면 빈 목록이다 (에러가 아니다, AC-F1-17). (AC-F1-03~07, 17, 19)
+        기본 정보, 한국시리즈 우승 횟수·연도, 최근 시즌 성적, 대표 선수 3명, 팀 특이사항, TOP 5에 든 선수, 팀 응원가, 홈구장 정보 (D-086, D-087).
+        대표 선수가 아직 없으면 [], 응원가·구장 사실이 없으면 null이다 (에러가 아니다, AC-F1-17). (AC-F1-03~07, 17, 22~25)
       x-actor: 유저
       operationId: getTeam
       parameters:
@@ -272,7 +272,7 @@ components:
 
     TeamDetail:
       type: object
-      required: [code, shortName, fullName, city, mainColor, officialSiteUrl, championships, featuredPlayers, cheerSongs, stadium]
+      required: [code, shortName, fullName, city, mainColor, officialSiteUrl, championships, featuredPlayers, notes, topPlayers, stadium]
       properties:
         code: { type: string, example: samsung }
         shortName: { type: string, example: 삼성 }
@@ -280,15 +280,16 @@ components:
         city: { type: string, example: 대구 }
         mainColor: { type: string, example: 파랑 }
         officialSiteUrl: { type: string, format: uri, example: 'https://www.samsunglions.com' }
-        description:
-          type: string
-          nullable: true
-          description: 특징 "이 팀은 어떤 팀?". null이면 화면은 "준비 중"
-        cheerCulture:
-          type: string
-          nullable: true
-          description: 응원 문화 설명. null이면 화면은 "준비 중"
         championships: { $ref: '#/components/schemas/Championships' }
+        standing:
+          nullable: true
+          description: 최근 시즌 성적 (AC-F1-23). 기록이 없으면 null
+          allOf:
+            - $ref: '#/components/schemas/SeasonInfo'
+            - type: object
+              required: [row]
+              properties:
+                row: { $ref: '#/components/schemas/StandingRow' }
         featuredPlayers:
           type: object
           required: [season, players]
@@ -296,20 +297,21 @@ components:
             season: { type: integer, nullable: true, description: 고른 해. 아직 없으면 null, example: 2026 }
             players:
               type: array
-              description: FRANCHISE, BATTER, PITCHER 순. 아직 없으면 [] (AC-F1-17)
+              description: 내가 고른 순서 3명. 아직 없으면 [] (AC-F1-04, 17)
               items: { $ref: '#/components/schemas/FeaturedPlayer' }
-        cheerSongs:
-          type: object
-          required: [teamSongs, playerSongs]
-          properties:
-            teamSongs:
-              type: array
-              description: 팀 응원가 (1개). 아직 없으면 []
-              items: { $ref: '#/components/schemas/CheerSong' }
-            playerSongs:
-              type: array
-              description: 대표 타자 응원가. 투수 응원가는 없다 (D-061, AC-F1-05)
-              items: { $ref: '#/components/schemas/CheerSong' }
+        notes:
+          type: array
+          description: 팀 특이사항. 사실 한 줄씩. 없으면 [] (AC-F1-25)
+          items: { type: string, example: '2027 시즌부터 구자욱 합류 (FA 8년 308억)' }
+        topPlayers:
+          type: array
+          description: 최근 시즌 부문별 TOP 5에 든 소속 선수 (AC-F1-22). 없으면 []
+          items: { $ref: '#/components/schemas/TeamTopPlayer' }
+        cheerSong:
+          nullable: true
+          description: 팀 응원가 1개. 아직 없으면 null (AC-F1-05, 17)
+          allOf:
+            - $ref: '#/components/schemas/CheerSong'
         stadium: { $ref: '#/components/schemas/Stadium' }
 
     Championships:
@@ -330,29 +332,46 @@ components:
 
     FeaturedPlayer:
       type: object
-      required: [category, name, positionGroup, reason, searchUrl]
+      required: [name, positionGroup, fact, searchUrl]
       properties:
-        category: { type: string, enum: [FRANCHISE, BATTER, PITCHER], example: FRANCHISE }
-        name: { type: string, example: 구자욱 }
+        name: { type: string, example: 김도영 }
         positionGroup: { type: string, enum: [PITCHER, BATTER], example: BATTER }
-        reason: { type: string, description: 내가 쓴 고른 이유 }
+        fact: { type: string, description: '원자료의 사실 한 줄 (D-087)', example: '2026 홈런 1위 (45)·장타율 1위' }
         searchUrl:
           type: string
           format: uri
           description: '"선수 이름 + 팀 정식 이름" 네이버 검색 (새 탭)'
-          example: 'https://search.naver.com/search.naver?query=%EA%B5%AC%EC%9E%90%EC%9A%B1+%EC%82%BC%EC%84%B1+%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88'
+
+    TeamTopPlayer:
+      type: object
+      required: [name, searchUrl, records]
+      properties:
+        name: { type: string, example: 구자욱 }
+        searchUrl:
+          type: string
+          format: uri
+          description: '"선수 이름 + 팀 정식 이름" 네이버 검색 (새 탭)'
+        records:
+          type: array
+          items:
+            type: object
+            required: [stat, statName, rank, valueText]
+            properties:
+              stat: { type: string, example: hr }
+              statName: { type: string, example: 홈런 }
+              rank: { type: integer, example: 2 }
+              valueText: { type: string, example: '44' }
 
     CheerSong:
       type: object
       required: [title, youtubeUrl]
       properties:
         title: { type: string, example: 팀 응원가 }
-        playerName: { type: string, nullable: true, description: 선수 응원가면 선수 이름 }
         youtubeUrl: { type: string, format: uri, description: 구단 공식 채널 영상만, example: 'https://www.youtube.com/watch?v=xxxxxxxxxxx' }
 
     Stadium:
       type: object
-      required: [name, menus]
+      required: [name, mapSearchUrl, foodSearchUrl]
       properties:
         name: { type: string, example: 대구삼성라이온즈파크 }
         note: { type: string, nullable: true, description: '예: 2027 시즌부터 새 잠실 돔구장 공사 기간에 쓴다' }
@@ -360,22 +379,11 @@ components:
           type: array
           description: 같은 구장을 쓰는 다른 팀 (LG·두산, AC-F1-07)
           items: { $ref: '#/components/schemas/TeamSummary' }
-        menus:
-          type: array
-          description: 대표 메뉴 3~5개. 아직 없으면 [] (AC-F1-17)
-          items:
-            type: object
-            required: [menuName, shopName, description, mapSearchUrl]
-            properties:
-              menuName: { type: string }
-              shopName: { type: string }
-              description: { type: string }
-              myNote: { type: string, nullable: true, description: 가 본 구장의 내 경험 한 줄 }
-              mapSearchUrl:
-                type: string
-                format: uri
-                description: '"구장 이름 + 매장 이름" 네이버 지도 검색 (새 탭, AC-F1-06)'
-                example: 'https://map.naver.com/p/search/%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC%20%EB%A7%A4%EC%9E%A5'
+        openedYear: { type: integer, nullable: true, description: 개장 연도 (AC-F1-24) }
+        capacity: { type: integer, nullable: true, description: 좌석 수 }
+        roof: { type: string, nullable: true, enum: [OUTDOOR, DOME] }
+        mapSearchUrl: { type: string, format: uri, description: '"구장 이름" 네이버 지도 검색 (새 탭, AC-F1-06)' }
+        foodSearchUrl: { type: string, format: uri, description: '"구장 이름 + 먹거리" 네이버 검색 (새 탭, AC-F1-06)' }
 
     LeaderboardResponse:
       allOf:
