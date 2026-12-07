@@ -1,14 +1,18 @@
 package com.whatisyagu.content;
 
+import com.whatisyagu.content.ContentSet.FeaturedRow;
+import com.whatisyagu.content.ContentSet.NoteRow;
 import com.whatisyagu.content.ContentSet.StandingRow;
 import com.whatisyagu.content.ContentSet.StatRow;
 import com.whatisyagu.content.ContentSet.TeamRow;
 import com.whatisyagu.content.ContentSet.WinnerRow;
+import com.whatisyagu.domain.FeaturedPlayer;
 import com.whatisyagu.domain.KoreanSeriesWinner;
 import com.whatisyagu.domain.Player;
 import com.whatisyagu.domain.PlayerStat;
 import com.whatisyagu.domain.Stadium;
 import com.whatisyagu.domain.Team;
+import com.whatisyagu.domain.TeamNote;
 import com.whatisyagu.domain.TeamStanding;
 import jakarta.persistence.EntityManager;
 import java.nio.file.Path;
@@ -41,12 +45,16 @@ public class ContentImportService {
         ContentSet set = ContentParser.parse(contentDir);
         deleteAll();
         persist(set);
-        log.info("콘텐츠 적재 완료: 팀 {}, 우승 {}, 순위 {}, 선수 기록 {} ({})", set.teams().size(),
-                set.winners().size(), set.standings().size(), set.stats().size(), contentDir.toAbsolutePath());
+        log.info("콘텐츠 적재 완료: 팀 {}, 우승 {}, 순위 {}, 선수 기록 {}, 대표 선수 {}, 특이사항 {} ({})",
+                set.teams().size(),
+                set.winners().size(), set.standings().size(), set.stats().size(),
+                set.featured().size(), set.notes().size(), contentDir.toAbsolutePath());
     }
 
     /** 가리키는 쪽(자식) 표부터 지운다. */
     private void deleteAll() {
+        em.createQuery("delete from FeaturedPlayer").executeUpdate();
+        em.createQuery("delete from TeamNote").executeUpdate();
         em.createQuery("delete from PlayerStat").executeUpdate();
         em.createQuery("delete from Player").executeUpdate();
         em.createQuery("delete from TeamStanding").executeUpdate();
@@ -85,18 +93,37 @@ public class ContentImportService {
                     row.streak(), row.teamAvg(), row.teamEra()));
         }
 
-        // 선수는 (이름, 지금 팀)으로 하나만 둔다
+        // 선수는 (이름, 지금 팀)으로 하나만 둔다. 기록의 팀은 당시 팀이고, 옮긴 선수의 지금 팀은 이적을 따른다 (D-088)
+        Map<String, String> movedTo = new HashMap<>();
+        set.transfers().forEach(t -> movedTo.put(t.playerName() + "|" + t.fromTeam(), t.toTeam()));
         Map<String, Player> players = new HashMap<>();
         for (StatRow row : set.stats()) {
-            String key = row.playerName() + "|" + row.teamShortName();
+            String currentTeam = movedTo.getOrDefault(row.playerName() + "|" + row.teamShortName(), row.teamShortName());
+            String key = row.playerName() + "|" + currentTeam;
             Player player = players.get(key);
             if (player == null) {
-                player = new Player(row.playerName(), teams.get(row.teamShortName()), row.stat().group());
+                player = new Player(row.playerName(), teams.get(currentTeam), row.stat().group());
                 em.persist(player);
                 players.put(key, player);
             }
             em.persist(new PlayerStat(player, teams.get(row.teamShortName()), row.season(), row.asOf(),
                     row.stat(), row.rank(), row.value(), row.valueText()));
+        }
+
+        for (FeaturedRow row : set.featured()) {
+            Team team = teams.get(row.teamShortName());
+            String key = row.playerName() + "|" + row.teamShortName();
+            Player player = players.get(key);
+            if (player == null) {
+                player = new Player(row.playerName(), team, row.group());
+                em.persist(player);
+                players.put(key, player);
+            }
+            em.persist(new FeaturedPlayer(row.season(), team, player, row.displayOrder(), row.fact(), row.source()));
+        }
+
+        for (NoteRow row : set.notes()) {
+            em.persist(new TeamNote(row.season(), teams.get(row.teamShortName()), row.note(), row.source()));
         }
     }
 }

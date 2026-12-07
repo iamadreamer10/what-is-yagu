@@ -8,7 +8,7 @@
 ```
 content/
 ├─ records/<시즌>/   팀 순위, 타자·투수 TOP 5 (csv)
-├─ teams/            구단 기본 정보, 한국시리즈 우승, 구장 메뉴, 응원가, 대표 선수 (csv)
+├─ teams/            구단 기본 정보, 한국시리즈 우승, 구장 정보, 응원가, 대표 선수, 팀 특이사항 (csv)
 ├─ stat-guides/      기록 기준표 (csv)
 ├─ docs/basics/      야구 기본 문서 (md + 머리말)
 ├─ docs/league/      리그 운영 문서 (md + 머리말)
@@ -30,7 +30,10 @@ content/
 | `records/2026/season.csv` | 시즌 기준 날짜(`as_of`). 2026은 정규시즌 마지막 날 | 2026-10-12 (정규시즌 마지막 날, 한국시리즈는 11-08 종료. 나, 2026-12-04) |
 | `teams/teams.csv` | 10개 구단 기본 정보 (code, 정식 이름, 연고지, 홈구장, 대표 색, 공식 사이트) | AI 초안, 나 확인 (LG·두산은 2027 시즌부터 임시 구장) |
 | `teams/korean_series_winners.csv` | 1982~2026 한국시리즈 우승팀 (그때 이름, 지금 구단) | AI 초안, 나 확인 |
-| `sources/allstar_fan_votes.csv` | 올스타전 팬 투표 최근 5년, **뽑힌 명단이 아니라 후보 전체의 득표 결과** (구단마다 포지션별 후보 1명). 칸: 연도, 그때 팀, 선수, 후보 포지션, 투수/타자, 외국인 여부, 팬 투표 득표 수. 대표 선수 근거 (D-063, D-066) | 아직 안 받음 |
+| `teams/featured_players.csv` | 팀마다 대표 선수 3명 (season, team, player, position_group, fact, source). 적은 순서가 화면 순서 (D-087) | 나 고름, AI 확인 (2026-12-07). 아직 적재하지 않음 |
+| `teams/team_notes.csv` | 팀 특이사항 (season, team, note, source) (D-087) | AI 초안, 나 지정 (2026-12-07). 아직 적재하지 않음 |
+| `teams/transfers.csv` | 기록을 낸 뒤 팀을 옮긴 선수 (player, from_team, to_team, source). 팀 상세의 TOP 5 선수에 반영 (D-088) | 나 지정 (2026-12-07). 다른 TOP 5 선수의 이동은 아직 확인 전 |
+| `sources/allstar_fan_votes.csv` | 2024~2026 올스타전 팬 투표 후보 전체 득표 (year, league, position, player, team, fan_votes, player_votes, total_score). 대표 선수 사실 한 줄의 출처로만 쓴다 (D-087) | 내가 준 이미지를 AI가 옮김. 2024 서호철 총점은 계산값 |
 
 - 같은 순위(동률)는 화면 그대로 같은 숫자로 두었다 (타점 4위 2명, 득점 5위 2명, 승 1위 2명·5위 3명, 홀드 3위 3명, WHIP 2위 2명). 그래서 부문에 따라 5명보다 많다.
 - 이닝은 화면 표기 그대로 "172 2/3"처럼 적었다 (1/3 = 아웃 1개).

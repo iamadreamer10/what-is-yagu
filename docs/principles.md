@@ -84,7 +84,7 @@ what-is-yagu/
 ├─ content/     서비스 콘텐츠 (D-068, content/README.md)
 ├─ deploy/      docker-compose.yml, nginx 설정, .env.example
 ├─ docs/        아래
-├─ tools/       스크립트 (AI 사용량, 설문 집계, 대표 선수 뽑기)
+├─ tools/       스크립트 (AI 사용량, 설문 집계)
 └─ .github/     workflow, Issue·PR 템플릿
 ```
 

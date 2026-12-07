@@ -75,7 +75,11 @@ function Table({ data }: { data: Standings }) {
 function Row({ row, more }: { row: StandingRow; more: boolean }) {
   return (
     <li className={row.koreanSeriesWinner ? 'border-l-4 border-gold-strip bg-gold-tint' : 'border-l-4 border-transparent'}>
-      <div className="grid grid-cols-[1.5rem_1fr_auto_3rem_2.5rem] items-center gap-x-2 px-3 py-3">
+      <Link
+        to={`/teams/${row.team.code}`}
+        aria-label={`${row.team.shortName} 팀 상세`}
+        className="grid grid-cols-[1.5rem_1fr_auto_3rem_2.5rem] items-center gap-x-2 px-3 py-3"
+      >
         <span className="font-mono text-sm font-semibold text-ink-soft">{row.rank}</span>
         <span className="flex min-w-0 items-center gap-2 text-base font-bold">
           <span aria-hidden="true" className={`inline-block h-5 w-1.5 shrink-0 rounded-sm ${teamDotClass(row.team.code)}`} />
@@ -89,7 +93,7 @@ function Row({ row, more }: { row: StandingRow; more: boolean }) {
         </span>
         <span className="text-right font-mono text-sm">{fmt(row.winPct, 3)}</span>
         <span className="text-right font-mono text-sm">{fmt(row.gamesBehind, 1)}</span>
-      </div>
+      </Link>
       {more && (
         <dl className="flex gap-4 px-3 pb-3 pl-[2.75rem] text-xs text-ink-soft">
           <div className="flex gap-1">

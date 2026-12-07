@@ -1,8 +1,11 @@
 package com.whatisyagu.content;
 
+import com.whatisyagu.content.ContentSet.FeaturedRow;
+import com.whatisyagu.content.ContentSet.NoteRow;
 import com.whatisyagu.content.ContentSet.StandingRow;
 import com.whatisyagu.content.ContentSet.StatRow;
 import com.whatisyagu.content.ContentSet.TeamRow;
+import com.whatisyagu.content.ContentSet.TransferRow;
 import com.whatisyagu.content.ContentSet.WinnerRow;
 import com.whatisyagu.domain.PositionGroup;
 import com.whatisyagu.domain.StatCategory;
@@ -13,7 +16,9 @@ import java.nio.file.Path;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -28,6 +33,7 @@ final class ContentParser {
 
     private static final int TEAM_COUNT = 10;
     private static final int FIRST_KOREAN_SERIES_YEAR = 1982;
+    private static final int FEATURED_COUNT = 3;
 
     private final Path root;
     private final List<String> problems = new ArrayList<>();
@@ -48,7 +54,7 @@ final class ContentParser {
     private ContentSet parseAll() {
         if (!Files.isDirectory(root)) {
             problems.add("콘텐츠 폴더가 없다: " + root);
-            return new ContentSet(List.of(), List.of(), List.of(), List.of());
+            return new ContentSet(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         }
         List<TeamRow> teams = parseTeams();
         Set<String> teamNames = new HashSet<>();
@@ -63,7 +69,10 @@ final class ContentParser {
             stats.addAll(parseStats(seasonDir.resolve("batting_top5.csv"), PositionGroup.BATTER, season, asOf, teamNames));
             stats.addAll(parseStats(seasonDir.resolve("pitching_top5.csv"), PositionGroup.PITCHER, season, asOf, teamNames));
         }
-        return new ContentSet(teams, winners, standings, stats);
+        List<FeaturedRow> featured = parseFeatured(teamNames, stats);
+        List<NoteRow> notes = parseNotes(teamNames);
+        List<TransferRow> transfers = parseTransfers(teamNames, featured);
+        return new ContentSet(teams, winners, standings, stats, featured, notes, transfers);
     }
 
     // ---- 팀 ----
@@ -281,7 +290,129 @@ final class ContentParser {
         return result;
     }
 
+    // ---- 대표 선수, 팀 특이사항 (D-087) ----
+
+    private List<FeaturedRow> parseFeatured(Set<String> teamNames, List<StatRow> stats) {
+        List<Map<String, String>> rows = readOrReport(root.resolve("teams/featured_players.csv"));
+        // 기록에 나온 선수는 투수·타자 구분이 같아야 한다 (선수는 이름 + 팀으로 하나다)
+        Map<String, PositionGroup> statGroups = new HashMap<>();
+        stats.forEach(s -> statGroups.put(s.playerName() + "|" + s.teamShortName(), s.stat().group()));
+
+        List<FeaturedRow> result = new ArrayList<>();
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        Set<String> seen = new HashSet<>();
+        int line = 1;
+        for (Map<String, String> r : rows) {
+            line++;
+            String where = "featured_players.csv " + line + "번째 줄";
+            Integer season = intValue(r, "season", where);
+            String team = knownTeam(r, "team", teamNames, where);
+            String player = required(r, "player", where);
+            String groupText = required(r, "position_group", where);
+            String fact = limited(r, "fact", 100, where);
+            String source = limited(r, "source", 300, where);
+            PositionGroup group = null;
+            if (groupText != null) {
+                group = Stream.of(PositionGroup.values())
+                        .filter(g -> g.name().equals(groupText)).findFirst().orElse(null);
+                if (group == null) {
+                    problems.add(where + ": position_group 은 BATTER 나 PITCHER 여야 한다 (" + groupText + ")");
+                }
+            }
+            if (season == null || team == null || player == null || group == null) {
+                continue;
+            }
+            int order = counts.merge(season + " " + team, 1, Integer::sum);
+            if (!seen.add(season + "|" + team + "|" + player)) {
+                problems.add(where + ": " + player + " 이(가) 두 번 나온다");
+            }
+            PositionGroup fromStats = statGroups.get(player + "|" + team);
+            if (fromStats != null && fromStats != group) {
+                problems.add(where + ": " + player + " 의 position_group 이 기록 파일과 다르다");
+            }
+            if (fact != null && source != null) {
+                result.add(new FeaturedRow(season, team, player, group, order, fact, source));
+            }
+        }
+        // 팀마다 3명. 아직 안 고른 팀은 비워 둘 수 있다 (AC-F1-17)
+        counts.forEach((key, count) -> {
+            if (count != FEATURED_COUNT) {
+                problems.add("featured_players.csv: " + key + " 대표 선수는 " + FEATURED_COUNT + "명이어야 한다 (지금 "
+                        + count + "명)");
+            }
+        });
+        return result;
+    }
+
+    private List<NoteRow> parseNotes(Set<String> teamNames) {
+        List<Map<String, String>> rows = readOrReport(root.resolve("teams/team_notes.csv"));
+        List<NoteRow> result = new ArrayList<>();
+        int line = 1;
+        for (Map<String, String> r : rows) {
+            line++;
+            String where = "team_notes.csv " + line + "번째 줄";
+            Integer season = intValue(r, "season", where);
+            String team = knownTeam(r, "team", teamNames, where);
+            String note = limited(r, "note", 200, where);
+            String source = limited(r, "source", 300, where);
+            if (season != null && team != null && note != null && source != null) {
+                result.add(new NoteRow(season, team, note, source));
+            }
+        }
+        return result;
+    }
+
+    // ---- 이적 (D-088) ----
+
+    private List<TransferRow> parseTransfers(Set<String> teamNames, List<FeaturedRow> featured) {
+        List<Map<String, String>> rows = readOrReport(root.resolve("teams/transfers.csv"));
+        List<TransferRow> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        int line = 1;
+        for (Map<String, String> r : rows) {
+            line++;
+            String where = "transfers.csv " + line + "번째 줄";
+            String player = required(r, "player", where);
+            String from = knownTeam(r, "from_team", teamNames, where);
+            String to = knownTeam(r, "to_team", teamNames, where);
+            String source = limited(r, "source", 300, where);
+            if (player == null || from == null || to == null || source == null) {
+                continue;
+            }
+            if (from.equals(to)) {
+                problems.add(where + ": from_team 과 to_team 이 같다");
+            }
+            if (!seen.add(player + "|" + from)) {
+                problems.add(where + ": " + player + " 이(가) 두 번 나온다");
+            }
+            if (featured.stream().anyMatch(f -> f.playerName().equals(player) && f.teamShortName().equals(from))) {
+                problems.add(where + ": " + player + " 은(는) 떠난 팀(" + from + ")의 대표 선수에 있다");
+            }
+            result.add(new TransferRow(player, from, to));
+        }
+        return result;
+    }
+
     // ---- 도우미 ----
+
+    private String knownTeam(Map<String, String> row, String column, Set<String> teamNames, String where) {
+        String team = required(row, column, where);
+        if (team != null && !teamNames.contains(team)) {
+            problems.add(where + ": 없는 팀 이름이다 (" + team + ")");
+            return null;
+        }
+        return team;
+    }
+
+    private String limited(Map<String, String> row, String column, int max, String where) {
+        String value = required(row, column, where);
+        if (value != null && value.length() > max) {
+            problems.add(where + ": " + column + " 은(는) " + max + "자까지다");
+            return null;
+        }
+        return value;
+    }
+
 
     private List<Map<String, String>> readOrReport(Path file) {
         if (!Files.isRegularFile(file)) {
