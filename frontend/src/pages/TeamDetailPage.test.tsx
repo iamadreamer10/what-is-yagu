@@ -165,6 +165,28 @@ describe('팀 상세 화면 (F1, L1)', () => {
     expect(screen.getByRole('link', { name: '팀 순위로 돌아가기' })).toHaveAttribute('href', '/standings')
   })
 
+  it('D-089 ← 는 브라우저 기록이 아니라 상위 화면(팀 순위)으로 간다', async () => {
+    const fetchMock = vi.fn((url: string) =>
+      url === '/api/standings'
+        ? respond(200, { season: 2026, asOf: '2026-10-12', final: true, teams: [team().standing!.row] })
+        : respond(200, team()),
+    )
+    vi.stubGlobal('fetch', fetchMock)
+    // 다른 팀 상세에서 같이 쓰는 팀 링크로 들어온 경우
+    renderAt('/teams/samsung')
+    const up = await screen.findByRole('link', { name: '팀 순위로' })
+    expect(up).toHaveAttribute('href', '/standings')
+    await userEvent.setup().click(up)
+    expect(await screen.findByRole('link', { name: '삼성 팀 상세' })).toBeInTheDocument()
+  })
+
+  it('D-089 아래 탭으로 바로 가는 화면에는 ← 가 없다', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, { season: 2026, asOf: '2026-10-12', final: true, teams: [] })))
+    renderAt('/standings')
+    await screen.findByText('2026 시즌 최종 기록')
+    expect(screen.queryByText('←')).not.toBeInTheDocument()
+  })
+
   it('순위표에서 팀을 누르면 그 팀 상세로 간다', async () => {
     const fetchMock = vi.fn((url: string) =>
       url === '/api/standings'
