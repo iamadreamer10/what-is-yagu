@@ -1,5 +1,6 @@
-import { Navigate, Route, Routes } from 'react-router'
+import { Route, Routes } from 'react-router'
 import Layout from './components/Layout'
+import HomePage from './pages/HomePage'
 import { ComingSoon, NotFoundPage } from './pages/Placeholder'
 import StandingsPage from './pages/StandingsPage'
 import TeamDetailPage from './pages/TeamDetailPage'
@@ -9,8 +10,7 @@ function App() {
   return (
     <Routes>
       <Route element={<Layout />}>
-        {/* 홈 화면을 만들기 전까지는 완성된 화면으로 보낸다 */}
-        <Route index element={<Navigate to="/standings" replace />} />
+        <Route index element={<HomePage />} />
         <Route path="standings" element={<StandingsPage />} />
         <Route path="teams/:code" element={<TeamDetailPage />} />
         <Route path="top5" element={<Top5Page />} />
