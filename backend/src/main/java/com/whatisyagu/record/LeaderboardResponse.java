@@ -20,9 +20,6 @@ public record LeaderboardResponse(
             Guide guide, String searchUrl) {
     }
 
-    public record TeamSummary(String code, String shortName, String fullName, String mainColor) {
-    }
-
     /** 기준표 구간. 기준표가 없는 부문이면 Row.guide가 null이다. */
     public record Guide(int grade, String label) {
     }
