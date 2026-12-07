@@ -88,6 +88,45 @@ class ContentParserTest {
                 .hasMessageContaining("season.csv");
     }
 
+    @Test
+    void AC_F1_20_대표_선수가_세_명이_아니면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("teams/featured_players.csv",
+                "2026,키움,이주형,BATTER,2024~2026 올스타 후보 3년 연속,content/sources/allstar_fan_votes.csv", "");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("2026 키움 대표 선수는 3명이어야 한다");
+    }
+
+    @Test
+    void AC_F1_20_대표_선수의_출처가_없으면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("teams/featured_players.csv",
+                "2024~2026 올스타 후보 3년 연속,content/sources/allstar_fan_votes.csv",
+                "2024~2026 올스타 후보 3년 연속,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("source");
+    }
+
+    @Test
+    void AC_F1_20_특이사항의_없는_팀_이름을_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("teams/team_notes.csv", "2026,SSG,", "2026,없는팀,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("없는 팀 이름");
+    }
+
+    @Test
+    void AC_F1_20_떠난_팀의_대표_선수로_적혀_있으면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("teams/transfers.csv", "구자욱,삼성,SSG,", "원태인,삼성,SSG,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("떠난 팀(삼성)의 대표 선수");
+    }
+
     private void copyContent() throws IOException {
         try (Stream<Path> paths = Files.walk(REAL_CONTENT)) {
             for (Path source : (Iterable<Path>) paths::iterator) {
