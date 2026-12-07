@@ -72,6 +72,13 @@ describe('홈 화면 (F1, L1)', () => {
     expect(screen.getByRole('link', { name: /팀·선수.*어느 팀이/ })).toBeInTheDocument()
   })
 
+  it('D-089 홈에는 ← 가 없다', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, standings())))
+    renderHome()
+    await screen.findByRole('region', { name: '순위 미리보기' })
+    expect(screen.queryByText('←')).not.toBeInTheDocument()
+  })
+
   it('맨 위 서비스 이름을 누르면 다른 화면에서도 홈으로 온다', async () => {
     vi.stubGlobal('fetch', vi.fn(() => respond(200, standings())))
     render(
