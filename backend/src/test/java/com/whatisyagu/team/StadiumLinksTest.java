@@ -12,10 +12,18 @@ import org.junit.jupiter.api.Test;
 class StadiumLinksTest {
 
     @Test
-    void AC_F1_06_지도_링크는_구장_이름_검색이다() {
-        String url = StadiumLinks.map("수원 KT위즈파크");
-        assertThat(url).startsWith("https://map.naver.com/p/search/").doesNotContain(" ", "+");
-        assertThat(URLDecoder.decode(url, StandardCharsets.UTF_8)).endsWith("/search/수원 KT위즈파크");
+    void AC_F1_06_지도_링크는_구장_좌표에_핀을_꽂은_카카오맵이다() {
+        String url = StadiumLinks.map("수원 KT위즈파크", 37.2997, 127.0097);
+        assertThat(url).startsWith("https://map.kakao.com/link/map/").doesNotContain(" ", "+");
+        assertThat(URLDecoder.decode(url, StandardCharsets.UTF_8))
+                .endsWith("/link/map/수원 KT위즈파크,37.2997,127.0097");
+    }
+
+    @Test
+    void AC_F1_06_좌표가_없으면_지도_링크는_구장_이름_검색이다() {
+        String url = StadiumLinks.map("수원 KT위즈파크", null, null);
+        assertThat(url).startsWith("https://map.kakao.com/link/search/").doesNotContain(" ", "+");
+        assertThat(URLDecoder.decode(url, StandardCharsets.UTF_8)).endsWith("/link/search/수원 KT위즈파크");
     }
 
     @Test

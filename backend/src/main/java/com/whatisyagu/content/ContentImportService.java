@@ -129,7 +129,8 @@ public class ContentImportService {
         }
 
         for (StadiumRow row : set.stadiums()) {
-            stadiums.get(row.name()).setFacts(row.openedYear(), row.capacity(), row.roof(), row.source());
+            stadiums.get(row.name()).setFacts(row.openedYear(), row.capacity(), row.roof(), row.source(),
+                    row.latitude(), row.longitude());
         }
 
         for (CheerSongRow row : set.cheerSongs()) {

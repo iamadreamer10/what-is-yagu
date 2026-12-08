@@ -41,7 +41,11 @@ export interface Stadium {
   openedYear: number | null
   capacity: number | null
   roof: 'OUTDOOR' | 'DOME' | null
-  mapSearchUrl: string
+  /** 모르면 null. 그때는 지도를 그리지 않는다 (D-095) */
+  latitude: number | null
+  longitude: number | null
+  /** 좌표가 있으면 핀을 꽂은 카카오맵, 없으면 구장 이름 검색 */
+  mapUrl: string
   foodSearchUrl: string
 }
 

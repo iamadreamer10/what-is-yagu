@@ -377,7 +377,7 @@ components:
 
     Stadium:
       type: object
-      required: [name, mapSearchUrl, foodSearchUrl]
+      required: [name, mapUrl, foodSearchUrl]
       properties:
         name: { type: string, example: 대구삼성라이온즈파크 }
         note: { type: string, nullable: true, description: '예: 2027 시즌부터 새 잠실 돔구장 공사 기간에 쓴다' }
@@ -388,7 +388,13 @@ components:
         openedYear: { type: integer, nullable: true, description: 개장 연도 (AC-F1-24) }
         capacity: { type: integer, nullable: true, description: 좌석 수 }
         roof: { type: string, nullable: true, enum: [OUTDOOR, DOME] }
-        mapSearchUrl: { type: string, format: uri, description: '"구장 이름" 네이버 지도 검색 (새 탭, AC-F1-06)' }
+        latitude: { type: number, format: double, nullable: true, description: 구장 위도. 모르면 null이고 지도를 그리지 않는다 (D-095), example: 35.8411 }
+        longitude: { type: number, format: double, nullable: true, description: 구장 경도, example: 128.6815 }
+        mapUrl:
+          type: string
+          format: uri
+          description: '좌표가 있으면 구장에 핀을 꽂은 카카오맵, 없으면 "구장 이름" 카카오맵 검색 (새 탭, AC-F1-06, D-095)'
+          example: 'https://map.kakao.com/link/map/%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC,35.8411,128.6815'
         foodSearchUrl: { type: string, format: uri, description: '"구장 이름 + 먹거리" 네이버 검색 (새 탭, AC-F1-06)' }
 
     LeaderboardResponse:

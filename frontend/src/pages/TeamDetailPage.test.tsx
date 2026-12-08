@@ -48,7 +48,7 @@ function team(over: Partial<TeamDetail> = {}): TeamDetail {
     cheerSong: { title: '엘도라도', youtubeSearchUrl: 'https://www.youtube.com/results?search_query=x' },
     stadium: {
       name: '대구삼성라이온즈파크', note: null, sharedWith: [], openedYear: null, capacity: null, roof: null,
-      mapSearchUrl: 'https://map.naver.com/p/search/x', foodSearchUrl: 'https://search.naver.com/y',
+      latitude: 35.8411, longitude: 128.6815, mapUrl: 'https://map.kakao.com/link/map/x,35.8411,128.6815', foodSearchUrl: 'https://search.naver.com/y',
     },
     ...over,
   }
@@ -168,9 +168,18 @@ describe('팀 상세 화면 (F1, L1)', () => {
     vi.stubGlobal('fetch', vi.fn(() => respond(200, team())))
     renderAt('/teams/samsung')
     const map = await screen.findByRole('link', { name: '지도에서 보기 ↗' })
-    expect(map).toHaveAttribute('href', 'https://map.naver.com/p/search/x')
+    expect(map).toHaveAttribute('href', 'https://map.kakao.com/link/map/x,35.8411,128.6815')
     expect(map).toHaveAttribute('target', '_blank')
     expect(screen.getByRole('link', { name: '먹거리 찾아보기 ↗' })).toHaveAttribute('href', 'https://search.naver.com/y')
+  })
+
+  it('AC-F1-28 지도 키가 없으면 지도 칸 없이 링크만 남는다', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, team())))
+    renderAt('/teams/samsung')
+    const box = await screen.findByRole('region', { name: '홈구장' })
+    expect(within(box).queryByRole('region', { name: /위치 지도/ })).not.toBeInTheDocument()
+    expect(within(box).getByRole('link', { name: '지도에서 보기 ↗' })).toBeInTheDocument()
+    expect(document.querySelector('script[src*="dapi.kakao.com"]')).toBeNull()
   })
 
   it('AC-F1-07 같은 구장을 쓰는 팀이 나오고 그 팀 상세로 이어진다', async () => {

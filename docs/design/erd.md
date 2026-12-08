@@ -37,6 +37,8 @@ erDiagram
     STADIUM {
         bigint id PK
         string name UK
+        double latitude "구장 위치 (D-095)"
+        double longitude
     }
     PLAYER {
         bigint id PK

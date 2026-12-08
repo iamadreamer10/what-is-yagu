@@ -151,7 +151,9 @@ class TeamService {
         return new TeamDetailResponse.Stadium(stadium.getName(), stadium.getNote(), sharedWith,
                 stadium.getOpenedYear(), stadium.getCapacity(),
                 stadium.getRoof() == null ? null : stadium.getRoof().name(),
-                StadiumLinks.map(stadium.getName()), StadiumLinks.food(stadium.getName()));
+                stadium.getLatitude(), stadium.getLongitude(),
+                StadiumLinks.map(stadium.getName(), stadium.getLatitude(), stadium.getLongitude()),
+                StadiumLinks.food(stadium.getName()));
     }
 
     private static TeamSummary summary(Team t) {
