@@ -71,6 +71,19 @@ class TeamApiTest {
     }
 
     @Test
+    void AC_F1_24_구장_개장_연도_좌석_수_지붕이_원자료와_같다() throws Exception {
+        mvc.perform(get("/api/teams/samsung"))
+                .andExpect(jsonPath("$.stadium.openedYear").value(2016))
+                .andExpect(jsonPath("$.stadium.capacity").value(24274))
+                .andExpect(jsonPath("$.stadium.roof").value("OUTDOOR"))
+                .andExpect(jsonPath("$.stadium.source").doesNotExist());
+        mvc.perform(get("/api/teams/kiwoom"))
+                .andExpect(jsonPath("$.stadium.roof").value("DOME"));
+        mvc.perform(get("/api/teams/doosan"))
+                .andExpect(jsonPath("$.stadium.capacity").value(18000));
+    }
+
+    @Test
     void AC_F1_25_특이사항이_원자료와_같고_없으면_빈_목록이다() throws Exception {
         mvc.perform(get("/api/teams/ssg"))
                 .andExpect(jsonPath("$.notes", contains("2027 시즌부터 구자욱 합류 (FA 8년 308억)")));
@@ -126,9 +139,6 @@ class TeamApiTest {
                 .andExpect(jsonPath("$.championships.count").value(0))
                 .andExpect(jsonPath("$.championships.years", hasSize(0)))
                 .andExpect(jsonPath("$.notes", hasSize(0)))
-                .andExpect(jsonPath("$.stadium.openedYear", nullValue()))
-                .andExpect(jsonPath("$.stadium.capacity", nullValue()))
-                .andExpect(jsonPath("$.stadium.roof", nullValue()))
                 .andExpect(jsonPath("$.stadium.sharedWith", hasSize(0)));
     }
 

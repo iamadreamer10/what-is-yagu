@@ -3,12 +3,14 @@ package com.whatisyagu.content;
 import com.whatisyagu.content.ContentSet.CheerSongRow;
 import com.whatisyagu.content.ContentSet.FeaturedRow;
 import com.whatisyagu.content.ContentSet.NoteRow;
+import com.whatisyagu.content.ContentSet.StadiumRow;
 import com.whatisyagu.content.ContentSet.StandingRow;
 import com.whatisyagu.content.ContentSet.StatRow;
 import com.whatisyagu.content.ContentSet.TeamRow;
 import com.whatisyagu.content.ContentSet.TransferRow;
 import com.whatisyagu.content.ContentSet.WinnerRow;
 import com.whatisyagu.domain.PositionGroup;
+import com.whatisyagu.domain.Roof;
 import com.whatisyagu.domain.StatCategory;
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -55,7 +57,7 @@ final class ContentParser {
     private ContentSet parseAll() {
         if (!Files.isDirectory(root)) {
             problems.add("콘텐츠 폴더가 없다: " + root);
-            return new ContentSet(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+            return new ContentSet(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         }
         List<TeamRow> teams = parseTeams();
         Set<String> teamNames = new HashSet<>();
@@ -74,7 +76,10 @@ final class ContentParser {
         List<NoteRow> notes = parseNotes(teamNames);
         List<TransferRow> transfers = parseTransfers(teamNames, featured);
         List<CheerSongRow> cheerSongs = parseCheerSongs(teamNames);
-        return new ContentSet(teams, winners, standings, stats, featured, notes, transfers, cheerSongs);
+        Set<String> stadiumNames = new HashSet<>();
+        teams.forEach(t -> stadiumNames.add(t.stadiumName()));
+        List<StadiumRow> stadiums = parseStadiums(stadiumNames);
+        return new ContentSet(teams, winners, standings, stats, featured, notes, transfers, cheerSongs, stadiums);
     }
 
     // ---- 팀 ----
@@ -362,6 +367,63 @@ final class ContentParser {
             }
         }
         return result;
+    }
+
+    // ---- 구장 사실 (D-093) ----
+
+    private List<StadiumRow> parseStadiums(Set<String> stadiumNames) {
+        List<Map<String, String>> rows = readOrReport(root.resolve("teams/stadiums.csv"));
+        List<StadiumRow> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        int line = 1;
+        for (Map<String, String> r : rows) {
+            line++;
+            String where = "stadiums.csv " + line + "번째 줄";
+            String name = required(r, "name", where);
+            if (name != null && !stadiumNames.contains(name)) {
+                problems.add(where + ": teams.csv 의 home_stadium 에 없는 구장이다 (" + name + ")");
+                continue;
+            }
+            if (name != null && !seen.add(name)) {
+                problems.add(where + ": " + name + " 이(가) 두 번 나온다");
+            }
+            Integer opened = optionalInt(r, "opened_year", where);
+            Integer capacity = optionalInt(r, "capacity", where);
+            Roof roof = null;
+            String roofText = blankToNull(r.get("roof"));
+            if (roofText != null) {
+                try {
+                    roof = Roof.valueOf(roofText);
+                } catch (IllegalArgumentException e) {
+                    problems.add(where + ": roof 는 OUTDOOR 나 DOME 이다 (" + roofText + ")");
+                }
+            }
+            String source = blankToNull(r.get("source"));
+            if (source != null && source.length() > 300) {
+                problems.add(where + ": source 은(는) 300자까지다");
+            }
+            // 지붕은 보면 아는 사실이라 출처가 없어도 된다. 개장 연도·좌석 수는 출처가 있어야 한다 (AC-F1-20)
+            if ((opened != null || capacity != null) && source == null) {
+                problems.add(where + ": 개장 연도·좌석 수가 있으면 source 가 있어야 한다");
+            }
+            if (name != null) {
+                result.add(new StadiumRow(name, opened, capacity, roof, source));
+            }
+        }
+        return result;
+    }
+
+    private Integer optionalInt(Map<String, String> row, String column, String where) {
+        String value = blankToNull(row.get(column));
+        if (value == null) {
+            return null;
+        }
+        try {
+            return Integer.valueOf(value);
+        } catch (NumberFormatException e) {
+            problems.add(where + ": " + column + " 은(는) 숫자다 (" + value + ")");
+            return null;
+        }
     }
 
     // ---- 팀 대표 응원가 (D-092) ----

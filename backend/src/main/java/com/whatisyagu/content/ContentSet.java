@@ -1,6 +1,7 @@
 package com.whatisyagu.content;
 
 import com.whatisyagu.domain.PositionGroup;
+import com.whatisyagu.domain.Roof;
 import com.whatisyagu.domain.StatCategory;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -15,7 +16,8 @@ record ContentSet(
         List<FeaturedRow> featured,
         List<NoteRow> notes,
         List<TransferRow> transfers,
-        List<CheerSongRow> cheerSongs) {
+        List<CheerSongRow> cheerSongs,
+        List<StadiumRow> stadiums) {
 
     record TeamRow(String code, String shortName, String fullName, String city, String stadiumName,
             String stadiumNote, String mainColor, String officialSiteUrl) {
@@ -43,6 +45,10 @@ record ContentSet(
     }
 
     record NoteRow(int season, String teamShortName, String note, String source) {
+    }
+
+    /** 구장 사실. 값이 하나라도 있으면 source 가 있다 (AC-F1-20, D-093). */
+    record StadiumRow(String name, Integer openedYear, Integer capacity, Roof roof, String source) {
     }
 
     /** 팀 대표 응원가 제목. 내가 고른다. source 는 비어 있을 수 있다 (D-092). */

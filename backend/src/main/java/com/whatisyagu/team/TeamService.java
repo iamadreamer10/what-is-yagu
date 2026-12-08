@@ -149,7 +149,8 @@ class TeamService {
                 .map(TeamService::summary)
                 .toList();
         return new TeamDetailResponse.Stadium(stadium.getName(), stadium.getNote(), sharedWith,
-                null, null, null, // 개장 연도·좌석 수·지붕 원자료가 아직 없다 (#19)
+                stadium.getOpenedYear(), stadium.getCapacity(),
+                stadium.getRoof() == null ? null : stadium.getRoof().name(),
                 StadiumLinks.map(stadium.getName()), StadiumLinks.food(stadium.getName()));
     }
 
