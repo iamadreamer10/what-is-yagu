@@ -454,13 +454,13 @@ components:
           description: grade 오름차순 (좋은 구간부터)
           items:
             type: object
-            required: [grade, minValue, label, explanation]
+            required: [grade, minValue, label]
             properties:
               grade: { type: integer, example: 1 }
               minValue: { type: number, description: 구간 시작 (포함), example: 0.3 }
               maxValue: { type: number, nullable: true, description: 구간 끝 (포함하지 않음). null이면 끝이 없음 }
               label: { type: string }
-              explanation: { type: string }
+              explanation: { type: string, nullable: true, description: 짧은 풀이. 없으면 null (D-100) }
 
     DocListResponse:
       type: object
