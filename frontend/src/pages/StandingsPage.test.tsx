@@ -63,6 +63,18 @@ describe('팀 순위 화면 (F1, L1)', () => {
     expect(within(items[2]).getByText('LG')).toBeInTheDocument()
   })
 
+  it('AC-F1-27 줄을 누르면 팀 상세로 간다는 안내와 줄마다 › 표시가 있다', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, standings())))
+    renderStandings()
+
+    expect(await screen.findByText('팀을 누르면 팀 소개를 볼 수 있어요')).toBeInTheDocument()
+    const items = screen.getAllByRole('listitem')
+    for (const item of items) {
+      expect(within(item).getByText('›')).toBeInTheDocument()
+    }
+    expect(within(items[0]).getByRole('link', { name: 'KT 팀 상세' })).toHaveAttribute('href', '/teams/kt')
+  })
+
   it('AC-F1-02 한국시리즈 우승팀 줄에만 "우승" 표시가 붙는다', async () => {
     vi.stubGlobal('fetch', vi.fn(() => respond(200, standings())))
     renderStandings()
