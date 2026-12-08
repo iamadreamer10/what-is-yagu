@@ -14,7 +14,8 @@ export interface TeamDetail {
   featuredPlayers: { season: number | null; players: FeaturedPlayer[] }
   notes: string[]
   topPlayers: TopPlayer[]
-  cheerSong: { title: string; youtubeUrl: string } | null
+  /** 링크는 늘 있다: 유튜브 검색. 곡을 아직 안 골랐으면 title 은 null (D-092) */
+  cheerSong: { title: string | null; youtubeSearchUrl: string }
   stadium: Stadium
 }
 
@@ -23,6 +24,8 @@ export interface FeaturedPlayer {
   positionGroup: 'BATTER' | 'PITCHER'
   fact: string
   searchUrl: string
+  /** 타자만. 투수는 응원가가 없어 null (D-061, D-092) */
+  cheerSongSearchUrl: string | null
 }
 
 export interface TopPlayer {

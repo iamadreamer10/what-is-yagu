@@ -37,7 +37,9 @@ public record TeamDetailResponse(
     public record FeaturedPlayers(Integer season, List<Featured> players) {
     }
 
-    public record Featured(String name, PositionGroup positionGroup, String fact, String searchUrl) {
+    /** cheerSongSearchUrl 은 타자만. 투수는 null (D-061, D-092). */
+    public record Featured(String name, PositionGroup positionGroup, String fact, String searchUrl,
+            String cheerSongSearchUrl) {
     }
 
     public record TopPlayer(String name, String searchUrl, List<TopRecord> records) {
@@ -46,7 +48,8 @@ public record TeamDetailResponse(
     public record TopRecord(String stat, String statName, int rank, String valueText) {
     }
 
-    public record CheerSong(String title, String youtubeUrl) {
+    /** title 은 아직 안 골랐으면 null. 링크는 늘 있다: 유튜브 검색 (D-092). */
+    public record CheerSong(String title, String youtubeSearchUrl) {
     }
 
     public record Stadium(String name, String note, List<TeamSummary> sharedWith, Integer openedYear,

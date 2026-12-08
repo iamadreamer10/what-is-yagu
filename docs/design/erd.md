@@ -16,7 +16,6 @@
 ```mermaid
 erDiagram
     STADIUM ||--o{ TEAM : "홈구장 (LG·두산은 한 구장)"
-    TEAM ||--o{ CHEER_SONG : "팀 응원가 1"
     TEAM ||--o{ PLAYER : "지금 소속"
     TEAM ||--o{ TEAM_STANDING : "시즌 순위"
     TEAM |o--o{ KOREAN_SERIES_WINNER : "우승 (해체 팀은 비움)"
@@ -38,10 +37,6 @@ erDiagram
     STADIUM {
         bigint id PK
         string name UK
-    }
-    CHEER_SONG {
-        bigint id PK
-        bigint team_id FK
     }
     PLAYER {
         bigint id PK
