@@ -42,7 +42,7 @@ function Table({ data }: { data: Standings }) {
           실시간은 KBO ↗
         </a>
       </div>
-      <p className="mb-2 text-sm text-ink-soft">팀을 누르면 팀 소개를 볼 수 있어요</p>
+      <p className="mb-2 text-xs text-outline">팀을 누르면 팀 소개를 볼 수 있어요</p>
       <div className="grid grid-cols-[1.5rem_1fr_auto_3rem_2.5rem_0.5rem] gap-x-1.5 px-4 pb-1 text-xs text-outline" aria-hidden="true">
         <span>순위</span>
         <span>팀</span>
