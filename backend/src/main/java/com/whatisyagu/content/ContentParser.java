@@ -5,6 +5,8 @@ import com.whatisyagu.content.ContentSet.FeaturedRow;
 import com.whatisyagu.content.ContentSet.NoteRow;
 import com.whatisyagu.content.ContentSet.StadiumRow;
 import com.whatisyagu.content.ContentSet.StandingRow;
+import com.whatisyagu.content.ContentSet.StatGuideRow;
+import com.whatisyagu.content.ContentSet.StatNoteRow;
 import com.whatisyagu.content.ContentSet.StatRow;
 import com.whatisyagu.content.ContentSet.TeamRow;
 import com.whatisyagu.content.ContentSet.TransferRow;
@@ -12,6 +14,7 @@ import com.whatisyagu.content.ContentSet.WinnerRow;
 import com.whatisyagu.domain.PositionGroup;
 import com.whatisyagu.domain.Roof;
 import com.whatisyagu.domain.StatCategory;
+import com.whatisyagu.domain.StatDirection;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -57,7 +60,8 @@ final class ContentParser {
     private ContentSet parseAll() {
         if (!Files.isDirectory(root)) {
             problems.add("콘텐츠 폴더가 없다: " + root);
-            return new ContentSet(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+            return new ContentSet(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                    List.of(), List.of());
         }
         List<TeamRow> teams = parseTeams();
         Set<String> teamNames = new HashSet<>();
@@ -79,7 +83,172 @@ final class ContentParser {
         Set<String> stadiumNames = new HashSet<>();
         teams.forEach(t -> stadiumNames.add(t.stadiumName()));
         List<StadiumRow> stadiums = parseStadiums(stadiumNames);
-        return new ContentSet(teams, winners, standings, stats, featured, notes, transfers, cheerSongs, stadiums);
+        List<StatGuideRow> statGuides = parseStatGuides();
+        List<StatNoteRow> statNotes = parseStatNotes();
+        return new ContentSet(teams, winners, standings, stats, featured, notes, transfers, cheerSongs, stadiums,
+                statGuides, statNotes);
+    }
+
+    // ---- 기록 기준표 (D-048, D-098, D-100) ----
+
+    private List<StatGuideRow> parseStatGuides() {
+        List<Map<String, String>> rows = readOrReport(root.resolve("stat-guides/stat_guides.csv"));
+        List<StatGuideRow> result = new ArrayList<>();
+        int line = 1;
+        for (Map<String, String> r : rows) {
+            line++;
+            String where = "stat_guides.csv " + line + "번째 줄";
+            StatCategory stat = knownStat(r, where);
+            if (stat != null && !stat.graded()) {
+                problems.add(where + ": 등급을 매기지 않는 부문이다 (" + stat.koreanName() + "). 설명은 stat_notes.csv 에 쓴다");
+                stat = null;
+            }
+            Integer season = intValue(r, "basis_season", where);
+            StatDirection better = direction(r, where);
+            BigDecimal min = decimalValue(r, "min_value", where);
+            BigDecimal max = optionalDecimal(r, "max_value", where);
+            Integer grade = intValue(r, "grade", where);
+            String label = limited(r, "label", 50, where);
+            String explanation = blankToNull(r.get("explanation"));
+            if (explanation != null && explanation.length() > 300) {
+                problems.add(where + ": explanation 은(는) 300자까지다");
+                explanation = null;
+            }
+            if (min != null && max != null && min.compareTo(max) >= 0) {
+                problems.add(where + ": min_value 가 max_value 보다 작아야 한다 (" + min + " ~ " + max + ")");
+                continue;
+            }
+            if (stat == null || season == null || better == null || min == null || grade == null || label == null) {
+                continue;
+            }
+            result.add(new StatGuideRow(stat, season, better, min, max, grade, label, explanation, slugs(r)));
+        }
+        checkBands(result);
+        return result;
+    }
+
+    /**
+     * 부문마다 구간이 겹치거나 비지 않는지, 등급이 1부터 빠짐없이 좋은 쪽부터 매겨졌는지 본다 (AC-F1-20).
+     * 끝이 없는 구간(max 비움)은 가장 큰 값 쪽 하나뿐이다.
+     */
+    private void checkBands(List<StatGuideRow> rows) {
+        Map<StatCategory, List<StatGuideRow>> byStat = new LinkedHashMap<>();
+        rows.forEach(r -> byStat.computeIfAbsent(r.stat(), k -> new ArrayList<>()).add(r));
+        byStat.forEach((stat, bands) -> {
+            String name = "stat_guides.csv " + stat.koreanName();
+            if (bands.stream().map(StatGuideRow::better).distinct().count() > 1) {
+                problems.add(name + ": better 가 구간마다 다르다");
+                return;
+            }
+            if (bands.stream().map(StatGuideRow::basisSeason).distinct().count() > 1) {
+                problems.add(name + ": basis_season 이 구간마다 다르다");
+            }
+            List<StatGuideRow> sorted = new ArrayList<>(bands);
+            sorted.sort((a, b) -> a.minValue().compareTo(b.minValue()));
+            for (int i = 0; i < sorted.size(); i++) {
+                StatGuideRow band = sorted.get(i);
+                boolean last = i == sorted.size() - 1;
+                if (!last && band.maxValue() == null) {
+                    problems.add(name + ": 끝이 없는 구간(" + band.minValue() + " ~)이 다른 구간과 겹친다");
+                } else if (!last) {
+                    BigDecimal next = sorted.get(i + 1).minValue();
+                    int cmp = band.maxValue().compareTo(next);
+                    if (cmp > 0) {
+                        problems.add(name + ": 구간이 겹친다 (" + band.maxValue() + " 와 " + next + ")");
+                    } else if (cmp < 0) {
+                        problems.add(name + ": 구간 사이가 빈다 (" + band.maxValue() + " ~ " + next + ")");
+                    }
+                } else if (band.maxValue() != null) {
+                    problems.add(name + ": 가장 위 구간(" + band.minValue() + " ~)은 max_value 를 비워야 한다");
+                }
+            }
+            // 좋은 쪽부터 1, 2, 3 … HIGH 는 큰 값이 1등급, LOW 는 작은 값이 1등급
+            boolean high = bands.get(0).better() == StatDirection.HIGH;
+            for (int i = 0; i < sorted.size(); i++) {
+                int expected = high ? sorted.size() - i : i + 1;
+                if (sorted.get(i).grade() != expected) {
+                    problems.add(name + ": " + sorted.get(i).minValue() + " 구간의 등급은 " + expected
+                            + "이어야 한다 (좋은 구간부터 1, 빠짐없이)");
+                }
+            }
+        });
+    }
+
+    private List<StatNoteRow> parseStatNotes() {
+        List<Map<String, String>> rows = readOrReport(root.resolve("stat-guides/stat_notes.csv"));
+        List<StatNoteRow> result = new ArrayList<>();
+        Set<StatCategory> seen = new HashSet<>();
+        int line = 1;
+        for (Map<String, String> r : rows) {
+            line++;
+            String where = "stat_notes.csv " + line + "번째 줄";
+            StatCategory stat = knownStat(r, where);
+            Integer season = intValue(r, "basis_season", where);
+            String note = limited(r, "note", 500, where);
+            if (stat != null && !seen.add(stat)) {
+                problems.add(where + ": " + stat.koreanName() + " 설명이 두 줄이다");
+                continue;
+            }
+            if (stat != null && season != null && note != null) {
+                result.add(new StatNoteRow(stat, season, note, slugs(r)));
+            }
+        }
+        // 등급이 없는 부문은 설명이 꼭 있어야 한다 (D-098)
+        if (!rows.isEmpty()) {
+            for (StatCategory stat : StatCategory.values()) {
+                if (!stat.graded() && !seen.contains(stat)) {
+                    problems.add("stat_notes.csv: " + stat.koreanName() + " 설명이 없다");
+                }
+            }
+        }
+        return result;
+    }
+
+    private StatCategory knownStat(Map<String, String> row, String where) {
+        String name = required(row, "category", where);
+        if (name == null) {
+            return null;
+        }
+        StatCategory stat = StatCategory.fromKorean(name).orElse(null);
+        if (stat == null) {
+            problems.add(where + ": 없는 기록 부문이다 (" + name + ")");
+        }
+        return stat;
+    }
+
+    private StatDirection direction(Map<String, String> row, String where) {
+        String value = required(row, "better", where);
+        if (value == null) {
+            return null;
+        }
+        try {
+            return StatDirection.valueOf(value);
+        } catch (IllegalArgumentException e) {
+            problems.add(where + ": better 는 HIGH 나 LOW 다 (" + value + ")");
+            return null;
+        }
+    }
+
+    private BigDecimal optionalDecimal(Map<String, String> row, String column, String where) {
+        String value = blankToNull(row.get(column));
+        if (value == null) {
+            return null;
+        }
+        try {
+            return new BigDecimal(value);
+        } catch (NumberFormatException e) {
+            problems.add(where + ": " + column + " 이(가) 숫자가 아니다 (" + value + ")");
+            return null;
+        }
+    }
+
+    /** "a|b" → [a, b]. 비면 빈 목록. 없는 slug 는 오류가 아니다 (D-097). */
+    private static List<String> slugs(Map<String, String> row) {
+        String value = blankToNull(row.get("term_slugs"));
+        if (value == null) {
+            return List.of();
+        }
+        return Stream.of(value.split("\\|")).map(String::trim).filter(s -> !s.isEmpty()).toList();
     }
 
     // ---- 팀 ----

@@ -38,6 +38,8 @@ class ContentImportTest {
         assertThat(count("Team")).isEqualTo(10);
         assertThat(count("TeamStanding")).isEqualTo(10);
         assertThat(count("PlayerStat")).isPositive();
+        assertThat(count("StatGuide")).isEqualTo(18); // 타율 5, 홈런 5, 도루 4, 평균자책점 4
+        assertThat(count("StatNote")).isEqualTo(13); // 설명 부문 11 + 타율·평균자책점
     }
 
     @Test
