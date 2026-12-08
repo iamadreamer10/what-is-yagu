@@ -53,6 +53,37 @@ class TeamApiTest {
     }
 
     @Test
+    void AC_F1_05_팀_응원가는_제목과_유튜브_검색_링크로_나온다() throws Exception {
+        mvc.perform(get("/api/teams/samsung"))
+                .andExpect(jsonPath("$.cheerSong.title").value("엘도라도"))
+                .andExpect(jsonPath("$.cheerSong.youtubeSearchUrl").value(
+                        "https://www.youtube.com/results?search_query=%EC%82%BC%EC%84%B1+%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88+%EC%97%98%EB%8F%84%EB%9D%BC%EB%8F%84"));
+    }
+
+    @Test
+    void AC_F1_26_대표_선수_중_타자만_응원가_검색_링크가_있다() throws Exception {
+        mvc.perform(get("/api/teams/samsung"))
+                .andExpect(jsonPath("$.featuredPlayers.players[0].positionGroup").value("PITCHER"))
+                .andExpect(jsonPath("$.featuredPlayers.players[0].cheerSongSearchUrl", nullValue()))
+                .andExpect(jsonPath("$.featuredPlayers.players[1].positionGroup").value("BATTER"))
+                .andExpect(jsonPath("$.featuredPlayers.players[1].cheerSongSearchUrl").value(
+                        "https://www.youtube.com/results?search_query=%EA%B0%95%EB%AF%BC%ED%98%B8+%EC%9D%91%EC%9B%90%EA%B0%80"));
+    }
+
+    @Test
+    void AC_F1_24_구장_개장_연도_좌석_수_지붕이_원자료와_같다() throws Exception {
+        mvc.perform(get("/api/teams/samsung"))
+                .andExpect(jsonPath("$.stadium.openedYear").value(2016))
+                .andExpect(jsonPath("$.stadium.capacity").value(24274))
+                .andExpect(jsonPath("$.stadium.roof").value("OUTDOOR"))
+                .andExpect(jsonPath("$.stadium.source").doesNotExist());
+        mvc.perform(get("/api/teams/kiwoom"))
+                .andExpect(jsonPath("$.stadium.roof").value("DOME"));
+        mvc.perform(get("/api/teams/doosan"))
+                .andExpect(jsonPath("$.stadium.capacity").value(18000));
+    }
+
+    @Test
     void AC_F1_25_특이사항이_원자료와_같고_없으면_빈_목록이다() throws Exception {
         mvc.perform(get("/api/teams/ssg"))
                 .andExpect(jsonPath("$.notes", contains("2027 시즌부터 구자욱 합류 (FA 8년 308억)")));
@@ -108,10 +139,6 @@ class TeamApiTest {
                 .andExpect(jsonPath("$.championships.count").value(0))
                 .andExpect(jsonPath("$.championships.years", hasSize(0)))
                 .andExpect(jsonPath("$.notes", hasSize(0)))
-                .andExpect(jsonPath("$.cheerSong", nullValue()))
-                .andExpect(jsonPath("$.stadium.openedYear", nullValue()))
-                .andExpect(jsonPath("$.stadium.capacity", nullValue()))
-                .andExpect(jsonPath("$.stadium.roof", nullValue()))
                 .andExpect(jsonPath("$.stadium.sharedWith", hasSize(0)));
     }
 

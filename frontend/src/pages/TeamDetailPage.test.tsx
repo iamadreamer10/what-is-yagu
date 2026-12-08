@@ -36,16 +36,16 @@ function team(over: Partial<TeamDetail> = {}): TeamDetail {
     featuredPlayers: {
       season: 2026,
       players: [
-        { name: '원태인', positionGroup: 'PITCHER', fact: '2024 공동 다승왕', searchUrl: 'https://search.naver.com/a' },
-        { name: '강민호', positionGroup: 'BATTER', fact: 'KBO 최초 네 번째 FA 계약', searchUrl: 'https://search.naver.com/b' },
-        { name: '최형우', positionGroup: 'BATTER', fact: '2026 올스타 베스트', searchUrl: 'https://search.naver.com/c' },
+        { name: '원태인', positionGroup: 'PITCHER', fact: '2024 공동 다승왕', searchUrl: 'https://search.naver.com/a', cheerSongSearchUrl: null },
+        { name: '강민호', positionGroup: 'BATTER', fact: 'KBO 최초 네 번째 FA 계약', searchUrl: 'https://search.naver.com/b', cheerSongSearchUrl: 'https://www.youtube.com/results?search_query=b' },
+        { name: '최형우', positionGroup: 'BATTER', fact: '2026 올스타 베스트', searchUrl: 'https://search.naver.com/c', cheerSongSearchUrl: 'https://www.youtube.com/results?search_query=c' },
       ],
     },
     notes: [],
     topPlayers: [
       { name: '김재윤', searchUrl: 'https://search.naver.com/d', records: [{ stat: 'sv', statName: '세이브', rank: 1, valueText: '35' }] },
     ],
-    cheerSong: null,
+    cheerSong: { title: '엘도라도', youtubeSearchUrl: 'https://www.youtube.com/results?search_query=x' },
     stadium: {
       name: '대구삼성라이온즈파크', note: null, sharedWith: [], openedYear: null, capacity: null, roof: null,
       mapSearchUrl: 'https://map.naver.com/p/search/x', foodSearchUrl: 'https://search.naver.com/y',
@@ -105,10 +105,10 @@ describe('팀 상세 화면 (F1, L1)', () => {
     renderAt('/teams/samsung')
     const box = await screen.findByRole('region', { name: '대표 선수' })
     const items = within(box).getAllByRole('listitem')
-    expect(items.map((li) => within(li).getByRole('link').textContent)).toEqual(['원태인 ↗', '강민호 ↗', '최형우 ↗'])
+    expect(items.map((li) => within(li).getByRole('link', { name: /네이버 검색/ }).textContent)).toEqual(['원태인 ↗', '강민호 ↗', '최형우 ↗'])
     expect(within(items[0]).getByText('투수')).toBeInTheDocument()
     expect(within(items[0]).getByText('2024 공동 다승왕')).toBeInTheDocument()
-    expect(within(items[0]).getByRole('link')).toHaveAttribute('target', '_blank')
+    expect(within(items[0]).getByRole('link', { name: /네이버 검색/ })).toHaveAttribute('target', '_blank')
   })
 
   it('AC-F1-25 특이사항은 있을 때만 칸이 보인다', async () => {
@@ -131,11 +131,36 @@ describe('팀 상세 화면 (F1, L1)', () => {
     expect(within(box).getByRole('link', { name: /세이브 1위/ })).toHaveAttribute('href', '/top5?stat=sv')
   })
 
-  it('AC-F1-17 응원가·구장 사실이 없으면 "준비 중", 대표 선수가 없어도 "준비 중"', async () => {
+  it('AC-F1-05 팀 응원가 제목과 유튜브 검색 링크가 새 탭으로 나온다', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, team())))
+    renderAt('/teams/samsung')
+    const box = await screen.findByRole('region', { name: '응원가' })
+    expect(within(box).getByText('「엘도라도」')).toBeInTheDocument()
+    const link = within(box).getByRole('link', { name: /유튜브에서 듣기/ })
+    expect(link).toHaveAttribute('href', 'https://www.youtube.com/results?search_query=x')
+    expect(link).toHaveAttribute('target', '_blank')
+  })
+
+  it('AC-F1-05 곡을 아직 안 고른 팀은 "준비 중" 대신 팀 응원가 검색 링크', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, team({ cheerSong: { title: null, youtubeSearchUrl: 'https://www.youtube.com/results?search_query=y' } }))))
+    renderAt('/teams/samsung')
+    const box = await screen.findByRole('region', { name: '응원가' })
+    expect(within(box).getByRole('link', { name: /팀 응원가 유튜브에서 찾기/ })).toHaveAttribute('href', 'https://www.youtube.com/results?search_query=y')
+    expect(within(box).queryByText('준비 중')).not.toBeInTheDocument()
+  })
+
+  it('AC-F1-26 대표 선수 중 타자만 응원가 링크가 있다', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, team())))
+    renderAt('/teams/samsung')
+    await screen.findByRole('region', { name: '대표 선수' })
+    expect(screen.queryByRole('link', { name: '원태인 응원가 유튜브 검색 (새 탭)' })).not.toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '강민호 응원가 유튜브 검색 (새 탭)' })).toHaveAttribute('href', 'https://www.youtube.com/results?search_query=b')
+  })
+
+  it('AC-F1-17 구장 사실이 없으면 "준비 중", 대표 선수가 없어도 "준비 중"', async () => {
     vi.stubGlobal('fetch', vi.fn(() => respond(200, team({ featuredPlayers: { season: null, players: [] } }))))
     renderAt('/teams/samsung')
     expect(within(await screen.findByRole('region', { name: '대표 선수' })).getByText('준비 중')).toBeInTheDocument()
-    expect(within(screen.getByRole('region', { name: '응원가' })).getByText('준비 중')).toBeInTheDocument()
     expect(within(screen.getByRole('region', { name: '홈구장' })).getAllByText('준비 중')).toHaveLength(3)
   })
 

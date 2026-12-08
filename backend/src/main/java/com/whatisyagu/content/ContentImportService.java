@@ -1,7 +1,9 @@
 package com.whatisyagu.content;
 
+import com.whatisyagu.content.ContentSet.CheerSongRow;
 import com.whatisyagu.content.ContentSet.FeaturedRow;
 import com.whatisyagu.content.ContentSet.NoteRow;
+import com.whatisyagu.content.ContentSet.StadiumRow;
 import com.whatisyagu.content.ContentSet.StandingRow;
 import com.whatisyagu.content.ContentSet.StatRow;
 import com.whatisyagu.content.ContentSet.TeamRow;
@@ -124,6 +126,14 @@ public class ContentImportService {
 
         for (NoteRow row : set.notes()) {
             em.persist(new TeamNote(row.season(), teams.get(row.teamShortName()), row.note(), row.source()));
+        }
+
+        for (StadiumRow row : set.stadiums()) {
+            stadiums.get(row.name()).setFacts(row.openedYear(), row.capacity(), row.roof(), row.source());
+        }
+
+        for (CheerSongRow row : set.cheerSongs()) {
+            teams.get(row.teamShortName()).setCheerSongTitle(row.title());
         }
     }
 }

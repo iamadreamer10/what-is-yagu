@@ -46,7 +46,7 @@ paths:
       summary: 팀 상세
       description: |
         기본 정보, 한국시리즈 우승 횟수·연도, 최근 시즌 성적, 대표 선수 3명, 팀 특이사항, TOP 5에 든 선수, 팀 응원가, 홈구장 정보 (D-086, D-087).
-        대표 선수가 아직 없으면 [], 응원가·구장 사실이 없으면 null이다 (에러가 아니다, AC-F1-17). (AC-F1-03~07, 17, 22~25)
+        대표 선수가 아직 없으면 [], 구장 사실이 없으면 null이다. 응원가는 늘 검색 링크가 있다 (에러가 아니다, AC-F1-17). (AC-F1-03~07, 17, 22~26)
       x-actor: 유저
       operationId: getTeam
       parameters:
@@ -307,11 +307,7 @@ components:
           type: array
           description: 최근 시즌 부문별 TOP 5에 든 지금 소속 선수 (이적 반영, AC-F1-22). 없으면 []
           items: { $ref: '#/components/schemas/TeamTopPlayer' }
-        cheerSong:
-          nullable: true
-          description: 팀 응원가 1개. 아직 없으면 null (AC-F1-05, 17)
-          allOf:
-            - $ref: '#/components/schemas/CheerSong'
+        cheerSong: { $ref: '#/components/schemas/CheerSong' }
         stadium: { $ref: '#/components/schemas/Stadium' }
 
     Championships:
@@ -341,6 +337,11 @@ components:
           type: string
           format: uri
           description: '"선수 이름 + 팀 정식 이름" 네이버 검색 (새 탭)'
+        cheerSongSearchUrl:
+          type: string
+          format: uri
+          nullable: true
+          description: '타자만 "선수 이름 + 응원가" 유튜브 검색 (새 탭). 투수는 null (AC-F1-26, D-092)'
 
     TeamTopPlayer:
       type: object
@@ -364,10 +365,15 @@ components:
 
     CheerSong:
       type: object
-      required: [title, youtubeUrl]
+      description: 팀 대표 응원가. 링크는 늘 있다 (AC-F1-05, D-092)
+      required: [youtubeSearchUrl]
       properties:
-        title: { type: string, example: 팀 응원가 }
-        youtubeUrl: { type: string, format: uri, description: 구단 공식 채널 영상만, example: 'https://www.youtube.com/watch?v=xxxxxxxxxxx' }
+        title: { type: string, nullable: true, description: 곡을 아직 안 골랐으면 null, example: 엘도라도 }
+        youtubeSearchUrl:
+          type: string
+          format: uri
+          description: '"팀 정식 이름 + 곡 제목"(곡이 없으면 "+ 응원가") 유튜브 검색 (새 탭)'
+          example: 'https://www.youtube.com/results?search_query=%EC%82%BC%EC%84%B1+%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88+%EC%97%98%EB%8F%84%EB%9D%BC%EB%8F%84'
 
     Stadium:
       type: object

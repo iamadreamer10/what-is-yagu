@@ -152,6 +152,13 @@ function Featured({ players }: { players: FeaturedPlayer[] }) {
                 <External href={p.searchUrl} label={`${p.name} 네이버 검색 (새 탭)`}>
                   <span className="text-base text-ink">{p.name} ↗</span>
                 </External>
+                {p.cheerSongSearchUrl && (
+                  <span className="ml-auto text-xs">
+                    <External href={p.cheerSongSearchUrl} label={`${p.name} 응원가 유튜브 검색 (새 탭)`}>
+                      ▶ 응원가 ↗
+                    </External>
+                  </span>
+                )}
               </div>
               <p className="mt-1 text-sm text-ink-soft">{p.fact}</p>
             </li>
@@ -211,11 +218,12 @@ function CheerSong({ team }: { team: TeamDetail }) {
   return (
     <Section title="응원가">
       <Card>
-        {team.cheerSong ? (
-          <External href={team.cheerSong.youtubeUrl}>▶ {team.cheerSong.title} · 유튜브 ↗</External>
-        ) : (
-          <Soon />
-        )}
+        {team.cheerSong.title && <p className="font-bold">「{team.cheerSong.title}」</p>}
+        <p className={team.cheerSong.title ? 'mt-2 text-sm' : 'text-sm'}>
+          <External href={team.cheerSong.youtubeSearchUrl}>
+            ▶ {team.cheerSong.title ? '유튜브에서 듣기' : '팀 응원가 유튜브에서 찾기'} ↗
+          </External>
+        </p>
       </Card>
     </Section>
   )
