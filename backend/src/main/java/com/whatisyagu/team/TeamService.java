@@ -4,12 +4,14 @@ import com.whatisyagu.common.ApiException;
 import com.whatisyagu.domain.FeaturedPlayer;
 import com.whatisyagu.domain.KoreanSeriesWinner;
 import com.whatisyagu.domain.PlayerStat;
+import com.whatisyagu.domain.PositionGroup;
 import com.whatisyagu.domain.Team;
 import com.whatisyagu.domain.TeamNote;
 import com.whatisyagu.domain.TeamStanding;
 import com.whatisyagu.record.PlayerSearchLink;
 import com.whatisyagu.record.StandingsResponse;
 import com.whatisyagu.record.TeamSummary;
+import com.whatisyagu.record.YoutubeSearchLink;
 import jakarta.persistence.EntityManager;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -42,7 +44,8 @@ class TeamService {
                 featuredPlayers(team),
                 notes(team),
                 topPlayers(team),
-                null, // 응원가 원자료가 아직 없다 (#19)
+                new TeamDetailResponse.CheerSong(team.getCheerSongTitle(),
+                        YoutubeSearchLink.teamSong(team.getFullName(), team.getCheerSongTitle())),
                 stadium(team));
     }
 
@@ -89,7 +92,9 @@ class TeamService {
                 .getResultList();
         List<TeamDetailResponse.Featured> players = rows.stream()
                 .map(f -> new TeamDetailResponse.Featured(f.getPlayer().getName(), f.getPlayer().getPositionGroup(),
-                        f.getFact(), PlayerSearchLink.of(f.getPlayer().getName(), team.getFullName())))
+                        f.getFact(), PlayerSearchLink.of(f.getPlayer().getName(), team.getFullName()),
+                        f.getPlayer().getPositionGroup() == PositionGroup.BATTER
+                                ? YoutubeSearchLink.playerSong(f.getPlayer().getName()) : null))
                 .toList();
         return new TeamDetailResponse.FeaturedPlayers(rows.isEmpty() ? null : rows.get(0).getSeason(), players);
     }

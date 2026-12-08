@@ -1,5 +1,6 @@
 package com.whatisyagu.content;
 
+import com.whatisyagu.content.ContentSet.CheerSongRow;
 import com.whatisyagu.content.ContentSet.FeaturedRow;
 import com.whatisyagu.content.ContentSet.NoteRow;
 import com.whatisyagu.content.ContentSet.StandingRow;
@@ -54,7 +55,7 @@ final class ContentParser {
     private ContentSet parseAll() {
         if (!Files.isDirectory(root)) {
             problems.add("콘텐츠 폴더가 없다: " + root);
-            return new ContentSet(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
+            return new ContentSet(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of());
         }
         List<TeamRow> teams = parseTeams();
         Set<String> teamNames = new HashSet<>();
@@ -72,7 +73,8 @@ final class ContentParser {
         List<FeaturedRow> featured = parseFeatured(teamNames, stats);
         List<NoteRow> notes = parseNotes(teamNames);
         List<TransferRow> transfers = parseTransfers(teamNames, featured);
-        return new ContentSet(teams, winners, standings, stats, featured, notes, transfers);
+        List<CheerSongRow> cheerSongs = parseCheerSongs(teamNames);
+        return new ContentSet(teams, winners, standings, stats, featured, notes, transfers, cheerSongs);
     }
 
     // ---- 팀 ----
@@ -357,6 +359,32 @@ final class ContentParser {
             String source = limited(r, "source", 300, where);
             if (season != null && team != null && note != null && source != null) {
                 result.add(new NoteRow(season, team, note, source));
+            }
+        }
+        return result;
+    }
+
+    // ---- 팀 대표 응원가 (D-092) ----
+
+    private List<CheerSongRow> parseCheerSongs(Set<String> teamNames) {
+        List<Map<String, String>> rows = readOrReport(root.resolve("teams/cheer_songs.csv"));
+        List<CheerSongRow> result = new ArrayList<>();
+        Set<String> seen = new HashSet<>();
+        int line = 1;
+        for (Map<String, String> r : rows) {
+            line++;
+            String where = "cheer_songs.csv " + line + "번째 줄";
+            String team = knownTeam(r, "team", teamNames, where);
+            String title = limited(r, "title", 100, where);
+            String source = blankToNull(r.get("source"));
+            if (source != null && source.length() > 300) {
+                problems.add(where + ": source 은(는) 300자까지다");
+            }
+            if (team != null && !seen.add(team)) {
+                problems.add(where + ": " + team + " 응원가가 두 번 나온다 (팀마다 1곡)");
+            }
+            if (team != null && title != null) {
+                result.add(new CheerSongRow(team, title, source));
             }
         }
         return result;

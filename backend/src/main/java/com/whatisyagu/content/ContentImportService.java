@@ -1,5 +1,6 @@
 package com.whatisyagu.content;
 
+import com.whatisyagu.content.ContentSet.CheerSongRow;
 import com.whatisyagu.content.ContentSet.FeaturedRow;
 import com.whatisyagu.content.ContentSet.NoteRow;
 import com.whatisyagu.content.ContentSet.StandingRow;
@@ -124,6 +125,10 @@ public class ContentImportService {
 
         for (NoteRow row : set.notes()) {
             em.persist(new TeamNote(row.season(), teams.get(row.teamShortName()), row.note(), row.source()));
+        }
+
+        for (CheerSongRow row : set.cheerSongs()) {
+            teams.get(row.teamShortName()).setCheerSongTitle(row.title());
         }
     }
 }

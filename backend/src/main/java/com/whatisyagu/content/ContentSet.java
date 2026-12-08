@@ -14,7 +14,8 @@ record ContentSet(
         List<StatRow> stats,
         List<FeaturedRow> featured,
         List<NoteRow> notes,
-        List<TransferRow> transfers) {
+        List<TransferRow> transfers,
+        List<CheerSongRow> cheerSongs) {
 
     record TeamRow(String code, String shortName, String fullName, String city, String stadiumName,
             String stadiumNote, String mainColor, String officialSiteUrl) {
@@ -42,5 +43,9 @@ record ContentSet(
     }
 
     record NoteRow(int season, String teamShortName, String note, String source) {
+    }
+
+    /** 팀 대표 응원가 제목. 내가 고른다. source 는 비어 있을 수 있다 (D-092). */
+    record CheerSongRow(String teamShortName, String title, String source) {
     }
 }
