@@ -42,12 +42,14 @@ function Table({ data }: { data: Standings }) {
           실시간은 KBO ↗
         </a>
       </div>
-      <div className="grid grid-cols-[1.5rem_1fr_auto_3rem_2.5rem] gap-x-2 px-4 pb-1 text-xs text-outline" aria-hidden="true">
+      <p className="mb-2 text-sm text-ink-soft">팀을 누르면 팀 소개를 볼 수 있어요</p>
+      <div className="grid grid-cols-[1.5rem_1fr_auto_3rem_2.5rem_0.5rem] gap-x-1.5 px-4 pb-1 text-xs text-outline" aria-hidden="true">
         <span>순위</span>
         <span>팀</span>
         <span className="text-right">승-패-무</span>
         <span className="text-right">승률</span>
         <span className="text-right">게임차</span>
+        <span />
       </div>
       <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
         {data.teams.map((t) => (
@@ -78,7 +80,7 @@ function Row({ row, more }: { row: StandingRow; more: boolean }) {
       <Link
         to={`/teams/${row.team.code}`}
         aria-label={`${row.team.shortName} 팀 상세`}
-        className="grid grid-cols-[1.5rem_1fr_auto_3rem_2.5rem] items-center gap-x-2 px-3 py-3"
+        className="grid grid-cols-[1.5rem_1fr_auto_3rem_2.5rem_0.5rem] items-center gap-x-1.5 px-3 py-3"
       >
         <span className="font-mono text-sm font-semibold text-ink-soft">{row.rank}</span>
         <span className="flex min-w-0 items-center gap-2 text-base font-bold">
@@ -93,6 +95,7 @@ function Row({ row, more }: { row: StandingRow; more: boolean }) {
         </span>
         <span className="text-right font-mono text-sm">{fmt(row.winPct, 3)}</span>
         <span className="text-right font-mono text-sm">{fmt(row.gamesBehind, 1)}</span>
+        <span aria-hidden="true" className="text-right text-outline">›</span>
       </Link>
       {more && (
         <dl className="flex gap-4 px-3 pb-3 pl-[2.75rem] text-xs text-ink-soft">
