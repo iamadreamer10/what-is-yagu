@@ -47,8 +47,9 @@ record ContentSet(
     record NoteRow(int season, String teamShortName, String note, String source) {
     }
 
-    /** 구장 사실. 값이 하나라도 있으면 source 가 있다 (AC-F1-20, D-093). */
-    record StadiumRow(String name, Integer openedYear, Integer capacity, Roof roof, String source) {
+    /** 구장 사실. 개장 연도·좌석 수가 있으면 source 가 있다 (AC-F1-20, D-093). 좌표는 둘 다 있거나 둘 다 없다 (D-095). */
+    record StadiumRow(String name, Integer openedYear, Integer capacity, Roof roof, String source,
+            Double latitude, Double longitude) {
     }
 
     /** 팀 대표 응원가 제목. 내가 고른다. source 는 비어 있을 수 있다 (D-092). */

@@ -52,7 +52,9 @@ public record TeamDetailResponse(
     public record CheerSong(String title, String youtubeSearchUrl) {
     }
 
+    /** latitude·longitude 는 모르면 null. 그때 mapUrl 은 이름 검색이다 (D-095). */
     public record Stadium(String name, String note, List<TeamSummary> sharedWith, Integer openedYear,
-            Integer capacity, String roof, String mapSearchUrl, String foodSearchUrl) {
+            Integer capacity, String roof, Double latitude, Double longitude, String mapUrl,
+            String foodSearchUrl) {
     }
 }

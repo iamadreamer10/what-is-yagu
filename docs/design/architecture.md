@@ -22,12 +22,14 @@ flowchart LR
         db[("PostgreSQL<br/>(pgvector 이미지)")]
     end
 
-    ext["외부 링크<br/>네이버 검색·지도, 구단 유튜브, KBO"]
+    ext["외부 링크<br/>네이버 검색, 카카오맵, 구단 유튜브, KBO"]
+    kakao["카카오맵 JavaScript API<br/>(팀 상세 구장 지도)"]
 
     user -->|"HTTPS"| nginx
     nginx -->|"/api"| app
     app --> db
     user -.->|"새 탭"| ext
+    user -.->|"지도 SDK·타일"| kakao
 
     repo -->|"PR, push"| actions
     actions -->|"main만: 이미지 빌드"| ghcr
@@ -43,6 +45,7 @@ flowchart LR
 | PostgreSQL | 콘텐츠 표 (erd.md) | MVP에는 사용자 데이터가 없다. 그래도 컨테이너를 다시 만들 때 사라지지 않게 볼륨에 둔다 |
 | GitHub Actions | develop: 빌드·테스트만. main: 빌드·테스트 → 이미지 빌드·올리기. 배포는 서버가 5분마다 새 이미지를 가져가 반영한다(`deploy/update.sh`, cron) | D-021, D-031, D-082 |
 | GHCR | Docker 이미지 저장소 | 아래 "정할 것" |
+| 카카오맵 JavaScript API | 팀 상세 홈구장 칸의 지도. 브라우저가 바로 부른다 (D-095) | 키는 빌드 때 `VITE_KAKAO_MAP_KEY`로 넣는다(로컬 `frontend/.env.local`, 배포는 https 도메인을 정한 뒤 GitHub Secrets). 키가 없으면 지도 없이 링크만 남는다. 쓰는 주소(도메인)를 카카오 개발자 콘솔에 등록해야 한다 |
 
 ## 콘텐츠가 서비스에 나가는 길
 

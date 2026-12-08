@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { fetchTeam, type FeaturedPlayer, type Stadium, type TeamDetail, type TopPlayer } from '../api/teams'
 import { useApi } from '../useApi'
+import StadiumMap from '../components/StadiumMap'
 import { teamDotClass } from '../teamColors'
 
 const GROUP_LABEL = { BATTER: '타자', PITCHER: '투수' } as const
@@ -261,8 +262,9 @@ function StadiumBox({ stadium }: { stadium: Stadium }) {
             </div>
           ))}
         </dl>
+        <StadiumMap name={stadium.name} latitude={stadium.latitude} longitude={stadium.longitude} />
         <div className="mt-4 grid grid-cols-2 gap-2 text-center text-sm">
-          <a href={stadium.mapSearchUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-line py-2 font-semibold text-primary">
+          <a href={stadium.mapUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-line py-2 font-semibold text-primary">
             지도에서 보기 ↗
           </a>
           <a href={stadium.foodSearchUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg border border-line py-2 font-semibold text-primary">
