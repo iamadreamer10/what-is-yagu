@@ -29,6 +29,8 @@ class ContentParserTest {
         assertThat(set.standings()).hasSize(10);
         assertThat(set.winners()).isNotEmpty();
         assertThat(set.stats()).isNotEmpty();
+        assertThat(set.cheerSongs()).hasSize(10);
+        assertThat(set.stadiums()).hasSize(9);
     }
 
     @Test
@@ -116,6 +118,34 @@ class ContentParserTest {
         assertThatThrownBy(() -> ContentParser.parse(dir))
                 .isInstanceOf(ContentFormatException.class)
                 .hasMessageContaining("없는 팀 이름");
+    }
+
+    @Test
+    void AC_F1_20_출처_없는_구장_사실을_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("teams/stadiums.csv", "사직야구장,1985,23200,OUTDOOR,https://www.giantsclub.com/html/?pcode=207",
+                "사직야구장,1985,23200,OUTDOOR,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("source 가 있어야 한다");
+    }
+
+    @Test
+    void AC_F1_20_팀_표에_없는_구장을_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("teams/stadiums.csv", "사직야구장,", "없는야구장,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("없는 구장");
+    }
+
+    @Test
+    void AC_F1_20_응원가가_한_팀에_두_곡이면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("teams/cheer_songs.csv", "KT,마법의성,", "삼성,마법의성,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("삼성 응원가가 두 번");
     }
 
     @Test

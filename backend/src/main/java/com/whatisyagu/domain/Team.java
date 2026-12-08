@@ -41,6 +41,10 @@ public class Team {
     @Column(name = "cheer_culture", columnDefinition = "text")
     private String cheerCulture;
 
+    /** 팀 대표 응원가 제목. 아직 안 골랐으면 null (D-092). */
+    @Column(name = "cheer_song_title", length = 100)
+    private String cheerSongTitle;
+
     protected Team() {
     }
 
@@ -65,4 +69,7 @@ public class Team {
     public String getOfficialSiteUrl() { return officialSiteUrl; }
     public String getDescription() { return description; }
     public String getCheerCulture() { return cheerCulture; }
+    public String getCheerSongTitle() { return cheerSongTitle; }
+
+    public void setCheerSongTitle(String cheerSongTitle) { this.cheerSongTitle = cheerSongTitle; }
 }
