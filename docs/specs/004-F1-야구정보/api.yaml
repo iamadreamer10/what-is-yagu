@@ -73,8 +73,8 @@ paths:
       summary: 부문별 TOP 5
       description: |
         원자료 순위대로. 동률은 같은 순위로 모두 담아 5명보다 많을 수 있다 (AC-F1-08).
-        기준표가 있는 부문은 선수마다 등급·한 줄을 붙인다. 기준표가 없는 부문은 `guide`가 null이다.
-        선수 이름 링크는 "선수 이름 + 팀 정식 이름" 네이버 검색이다 (AC-F1-11). (AC-F1-08~11, 18)
+        선수에게 등급을 붙이지 않는다 (D-102).
+        선수 이름 링크는 "선수 이름 + 팀 정식 이름" 네이버 검색이다 (AC-F1-11). (AC-F1-08, 10, 11, 18)
       x-actor: 유저
       operationId: getLeaderboard
       parameters:
@@ -420,14 +420,6 @@ components:
         team: { $ref: '#/components/schemas/TeamSummary' }
         value: { type: number, description: 계산용. 이닝 172 2/3 → 172.667 (AC-F1-10), example: 50 }
         valueText: { type: string, description: 화면 표기 그대로, example: '50' }
-        guide:
-          type: object
-          nullable: true
-          description: 기준표 구간. 기준표가 없는 부문이면 null (AC-F1-09)
-          required: [grade, label]
-          properties:
-            grade: { type: integer, description: 1이 가장 높은 등급, example: 1 }
-            label: { type: string, description: 한 줄 표현 }
         searchUrl: { type: string, format: uri, description: '"선수 이름 + 팀 정식 이름" 네이버 검색 (새 탭)' }
 
     StatGuidesResponse:
