@@ -99,7 +99,7 @@ paths:
     get:
       tags: [RECORD]
       summary: 기록 기준표
-      description: 타자·투수 기준표 (구간, 등급, 한 줄, 풀이)와 기준 시즌 (AC-F1-12, D-048)
+      description: 타자·투수 부문 카드(TOP 5의 15개 부문)와 기준 시즌. 등급 부문은 구간·등급·한 줄·풀이, 나머지는 "어떻게 쌓이나" 설명 (AC-F1-12, D-048, D-098)
       x-actor: 유저
       operationId: getStatGuides
       responses:
@@ -444,23 +444,30 @@ components:
 
     StatGuide:
       type: object
-      required: [stat, statName, better, bands]
+      description: 부문 카드 하나. 순서는 TOP 5 화면과 같다. 기준표도 설명도 없는 부문은 빠진다
+      required: [stat, statName, bands, termSlugs]
       properties:
         stat: { $ref: '#/components/schemas/StatCode' }
         statName: { type: string, example: 타율 }
-        better: { type: string, enum: [HIGH, LOW], description: HIGH 높을수록 좋음, LOW 낮을수록 좋음 (평균자책점·WHIP) }
+        better: { type: string, enum: [HIGH, LOW], nullable: true, description: 'HIGH 높을수록 좋음, LOW 낮을수록 좋음. 등급 부문에만 있고 설명 부문은 null (D-098)' }
         bands:
           type: array
-          description: grade 오름차순 (좋은 구간부터)
+          description: grade 오름차순 (좋은 구간부터). 설명 부문은 빈 목록 (D-098)
           items:
             type: object
-            required: [grade, minValue, label]
+            required: [grade, minValue, label, termSlugs]
             properties:
               grade: { type: integer, example: 1 }
               minValue: { type: number, description: 구간 시작 (포함), example: 0.3 }
               maxValue: { type: number, nullable: true, description: 구간 끝 (포함하지 않음). null이면 끝이 없음 }
               label: { type: string }
               explanation: { type: string, nullable: true, description: 짧은 풀이. 없으면 null (D-100) }
+              termSlugs: { type: array, items: { type: string }, description: 관련 용어 문서 slug (D-097) }
+        note: { type: string, nullable: true, description: '"어떻게 쌓이나" 설명. 설명 부문은 늘 있고, 등급 부문은 있을 때만 (D-098)' }
+        termSlugs:
+          type: array
+          items: { type: string }
+          description: 설명에 나오는 기본 용어 문서 slug (D-101). 저장된 그대로 내보내고, 문서가 없는 slug의 칩은 화면이 숨긴다 (D-097)
 
     DocListResponse:
       type: object
