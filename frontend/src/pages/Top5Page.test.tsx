@@ -7,14 +7,13 @@ import type { Leaderboard, LeaderRow } from '../api/leaderboard'
 
 // L1: 화면만. 서버 응답은 가짜로 막는다 (진짜 서버와는 백엔드 L3 테스트가 맞춘다).
 
-function row(rank: number, name: string, teamCode: string, short: string, valueText: string, guide = null as LeaderRow['guide']): LeaderRow {
+function row(rank: number, name: string, teamCode: string, short: string, valueText: string): LeaderRow {
   return {
     rank,
     name,
     team: { code: teamCode, shortName: short, fullName: `${short} 팀`, mainColor: '빨강' },
     value: Number(valueText) || 0,
     valueText,
-    guide,
     searchUrl: `https://search.naver.com/search.naver?query=${encodeURIComponent(name)}`,
   }
 }
@@ -87,20 +86,6 @@ describe('부문별 TOP 5 화면 (F1, L1)', () => {
     fetchMock.mockReturnValueOnce(respond(200, board({ final: false, asOf: '2027-07-01' })))
     renderAt('/top5')
     expect(await screen.findByText('2027-07-01 기준')).toBeInTheDocument()
-  })
-
-  it('AC-F1-17 기준표가 없으면 등급 칸에 "기준표 준비 중"이 나온다', async () => {
-    vi.stubGlobal('fetch', vi.fn(() => respond(200, board())))
-    renderAt('/top5')
-    expect(await screen.findAllByText('기준표 준비 중')).toHaveLength(2)
-  })
-
-  it('AC-F1-09 기준표가 있으면 등급과 한 줄 표현이 나온다', async () => {
-    const withGuide = board({ players: [row(1, '김도영', 'kia', 'KIA', '45', { grade: 1, label: '리그 최상위 거포' })] })
-    vi.stubGlobal('fetch', vi.fn(() => respond(200, withGuide)))
-    renderAt('/top5')
-    expect(await screen.findByText('1등급')).toBeInTheDocument()
-    expect(screen.getByText(/리그 최상위 거포/)).toBeInTheDocument()
   })
 
   it('고른 부문은 주소에 남고, 칩을 누르면 그 부문을 부른다', async () => {

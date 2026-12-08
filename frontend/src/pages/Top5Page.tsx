@@ -130,16 +130,6 @@ function Row({ row }: { row: LeaderRow }) {
       </div>
       <div className="text-right">
         <p className="font-mono text-sm font-semibold">{row.valueText}</p>
-        {row.guide ? (
-          <p className="mt-1 text-xs">
-            <span className="mr-1 rounded bg-primary-tint px-1.5 py-0.5 font-semibold text-primary">
-              {row.guide.grade}등급
-            </span>
-            {row.guide.label}
-          </p>
-        ) : (
-          <p className="mt-1 text-xs text-outline">기준표 준비 중</p>
-        )}
       </div>
     </li>
   )

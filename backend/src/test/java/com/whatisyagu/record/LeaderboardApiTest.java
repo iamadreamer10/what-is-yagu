@@ -3,7 +3,6 @@ package com.whatisyagu.record;
 import static org.hamcrest.Matchers.hasSize;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.Matchers.notNullValue;
-import static org.hamcrest.Matchers.nullValue;
 import static org.hamcrest.Matchers.startsWith;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -81,13 +80,6 @@ class LeaderboardApiTest {
         mvc.perform(get("/api/leaderboards/hr").param("season", "2026"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.season").value(2026));
-    }
-
-    @Test
-    void AC_F1_17_기준표가_없는_부문은_guide가_null이다() throws Exception {
-        mvc.perform(get("/api/leaderboards/hr"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.players[0].guide", nullValue()));
     }
 
     @Test
