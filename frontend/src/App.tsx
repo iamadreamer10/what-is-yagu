@@ -3,6 +3,7 @@ import Layout from './components/Layout'
 import HomePage from './pages/HomePage'
 import { ComingSoon, NotFoundPage } from './pages/Placeholder'
 import StandingsPage from './pages/StandingsPage'
+import StatGuidePage from './pages/StatGuidePage'
 import TeamDetailPage from './pages/TeamDetailPage'
 import Top5Page from './pages/Top5Page'
 
@@ -16,7 +17,7 @@ function App() {
         <Route path="top5" element={<Top5Page />} />
         <Route path="basics" element={<ComingSoon />} />
         <Route path="league" element={<ComingSoon />} />
-        <Route path="guide" element={<ComingSoon />} />
+        <Route path="guide" element={<StatGuidePage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

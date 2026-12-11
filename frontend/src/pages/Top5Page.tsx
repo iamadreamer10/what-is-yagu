@@ -86,7 +86,7 @@ export default function Top5Page() {
       {state.kind === 'loading' && <Skeleton />}
       {state.kind === 'notFound' && <NotFound />}
       {state.kind === 'error' && <ErrorBox onRetry={() => setAttempt((n) => n + 1)} />}
-      {state.kind === 'ok' && <Board data={state.data} />}
+      {state.kind === 'ok' && <Board data={state.data} statCode={stat.code} />}
     </div>
   )
 }
@@ -96,10 +96,16 @@ function seasonLabel(d: Leaderboard): string {
   return d.final ? `${d.season} 시즌 최종 기록` : `${d.asOf} 기준`
 }
 
-function Board({ data }: { data: Leaderboard }) {
+function Board({ data, statCode }: { data: Leaderboard; statCode: string }) {
   return (
     <section className="mt-4">
-      <p className="mb-2 text-xs font-medium text-ink-soft">{seasonLabel(data)}</p>
+      <div className="mb-2 flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-ink-soft">{seasonLabel(data)}</p>
+        {/* 이 숫자가 어느 정도인지는 기록 읽는 법의 그 부문 카드에서 본다 (D-102) */}
+        <Link to={`/guide#${statCode}`} className="shrink-0 text-xs font-semibold text-primary">
+          그래서 잘하는 거야? ›
+        </Link>
+      </div>
       <ol className="divide-y divide-line overflow-hidden rounded-xl border border-line bg-card">
         {data.players.map((p, i) => (
           <Row key={`${p.rank}-${p.name}-${i}`} row={p} />
@@ -130,16 +136,6 @@ function Row({ row }: { row: LeaderRow }) {
       </div>
       <div className="text-right">
         <p className="font-mono text-sm font-semibold">{row.valueText}</p>
-        {row.guide ? (
-          <p className="mt-1 text-xs">
-            <span className="mr-1 rounded bg-primary-tint px-1.5 py-0.5 font-semibold text-primary">
-              {row.guide.grade}등급
-            </span>
-            {row.guide.label}
-          </p>
-        ) : (
-          <p className="mt-1 text-xs text-outline">기준표 준비 중</p>
-        )}
       </div>
     </li>
   )

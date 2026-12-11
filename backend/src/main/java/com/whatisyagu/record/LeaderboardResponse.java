@@ -16,11 +16,8 @@ public record LeaderboardResponse(
         PositionGroup group,
         List<Row> players) {
 
+    /** 등급은 붙이지 않는다 (D-102). */
     public record Row(int rank, String name, TeamSummary team, BigDecimal value, String valueText,
-            Guide guide, String searchUrl) {
-    }
-
-    /** 기준표 구간. 기준표가 없는 부문이면 Row.guide가 null이다. */
-    public record Guide(int grade, String label) {
+            String searchUrl) {
     }
 }
