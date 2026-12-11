@@ -5,6 +5,9 @@ WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
 COPY frontend/ ./
+# 카카오맵 JavaScript 키는 빌드 때 번들에 들어간다. 비어 있으면 지도 없이 링크만 남는다 (D-095, D-103)
+ARG VITE_KAKAO_MAP_KEY=""
+ENV VITE_KAKAO_MAP_KEY=$VITE_KAKAO_MAP_KEY
 RUN npm run build
 
 FROM nginx:1.29-alpine
