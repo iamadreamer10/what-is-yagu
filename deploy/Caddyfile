@@ -1,0 +1,7 @@
+# https 앞단 (D-103, #46)
+# Caddy가 Let's Encrypt 인증서를 받아 두고 스스로 갱신한다. http(80)로 오면 https로 넘긴다.
+# 도메인은 deploy/.env의 DOMAIN 값을 쓴다.
+{$DOMAIN} {
+	encode gzip
+	reverse_proxy frontend:80
+}
