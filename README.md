@@ -4,7 +4,7 @@
 
 ## 배포 주소
 
-- <http://54.253.9.49>
+- <https://what-is-yagu.kro.kr>
 
 AWS EC2(시드니) 한 대에서 Docker Compose로 돌아간다. HTTPS와 도메인은 아직 없어서 `http://`로 접속한다. 서버를 끄고 켜면 주소(IP)가 바뀔 수 있으니, 바뀌면 이 파일을 고친다.
 
