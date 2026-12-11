@@ -27,13 +27,32 @@ services:
       db:
         condition: service_healthy
 
+  # 밖으로는 열지 않는다. caddy만 이 컨테이너로 넘긴다 (D-103)
   frontend:
     image: ${FRONTEND_IMAGE}
     restart: unless-stopped
-    ports:
-      - "80:80"
     depends_on:
       - backend
 
+  # https 앞단: 인증서 발급·갱신, http → https (D-103)
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      - frontend
+
 volumes:
   db-data:
+  # 인증서가 들어 있다. 지우면 다시 발급받는다 (Let's Encrypt 발급 횟수 제한이 있다)
+  caddy-data:
+  caddy-config:
