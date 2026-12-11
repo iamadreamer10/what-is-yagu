@@ -71,8 +71,12 @@ class TeamApiTest {
     }
 
     @Test
-    void AC_F1_24_구장_개장_연도_좌석_수_지붕이_원자료와_같다() throws Exception {
+    void AC_F1_24_구장_개장_연도_좌석_수_지붕_좌표가_원자료와_같다() throws Exception {
         mvc.perform(get("/api/teams/samsung"))
+                .andExpect(jsonPath("$.stadium.latitude").value(35.8411))
+                .andExpect(jsonPath("$.stadium.longitude").value(128.6815))
+                .andExpect(jsonPath("$.stadium.mapUrl").value(
+                        "https://map.kakao.com/link/map/%EB%8C%80%EA%B5%AC%EC%82%BC%EC%84%B1%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88%ED%8C%8C%ED%81%AC,35.8411,128.6815"))
                 .andExpect(jsonPath("$.stadium.openedYear").value(2016))
                 .andExpect(jsonPath("$.stadium.capacity").value(24274))
                 .andExpect(jsonPath("$.stadium.roof").value("OUTDOOR"))

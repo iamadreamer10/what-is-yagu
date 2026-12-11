@@ -406,8 +406,16 @@ final class ContentParser {
             if ((opened != null || capacity != null) && source == null) {
                 problems.add(where + ": 개장 연도·좌석 수가 있으면 source 가 있어야 한다");
             }
+            // 좌표는 둘 다 있거나 둘 다 없다. 한국 안이어야 한다 (D-095)
+            Double lat = optionalDouble(r, "lat", 33, 39, where);
+            Double lng = optionalDouble(r, "lng", 124, 132, where);
+            if ((lat == null) != (lng == null)) {
+                problems.add(where + ": lat 과 lng 는 둘 다 쓰거나 둘 다 비운다");
+                lat = null;
+                lng = null;
+            }
             if (name != null) {
-                result.add(new StadiumRow(name, opened, capacity, roof, source));
+                result.add(new StadiumRow(name, opened, capacity, roof, source, lat, lng));
             }
         }
         return result;
@@ -420,6 +428,24 @@ final class ContentParser {
         }
         try {
             return Integer.valueOf(value);
+        } catch (NumberFormatException e) {
+            problems.add(where + ": " + column + " 은(는) 숫자다 (" + value + ")");
+            return null;
+        }
+    }
+
+    private Double optionalDouble(Map<String, String> row, String column, double min, double max, String where) {
+        String value = blankToNull(row.get(column));
+        if (value == null) {
+            return null;
+        }
+        try {
+            double d = Double.parseDouble(value);
+            if (d < min || d > max) {
+                problems.add(where + ": " + column + " 은(는) " + (int) min + "~" + (int) max + " 사이다 (" + value + ")");
+                return null;
+            }
+            return d;
         } catch (NumberFormatException e) {
             problems.add(where + ": " + column + " 은(는) 숫자다 (" + value + ")");
             return null;

@@ -131,6 +131,24 @@ class ContentParserTest {
     }
 
     @Test
+    void AC_F1_20_구장_좌표가_하나만_있으면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("teams/stadiums.csv", ",35.1940,129.0615", ",35.1940,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("lat 과 lng 는 둘 다");
+    }
+
+    @Test
+    void AC_F1_20_한국_밖_구장_좌표를_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("teams/stadiums.csv", ",35.1940,129.0615", ",129.0615,35.1940");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("lat 은(는) 33~39 사이다");
+    }
+
+    @Test
     void AC_F1_20_팀_표에_없는_구장을_잡는다() throws IOException {
         copyContent();
         replaceInFile("teams/stadiums.csv", "사직야구장,", "없는야구장,");

@@ -60,6 +60,9 @@ jobs:
           context: .
           file: ${{ matrix.dockerfile }}
           push: ${{ github.event_name != 'pull_request' }}
+          # 프론트만 쓴다. 카카오 콘솔에 등록한 도메인에서만 동작하는 키라 번들에 들어가도 된다 (D-103)
+          build-args: |
+            VITE_KAKAO_MAP_KEY=${{ secrets.KAKAO_MAP_KEY }}
           tags: |
             ${{ env.IMAGE_PREFIX }}-${{ matrix.name }}:latest
             ${{ env.IMAGE_PREFIX }}-${{ matrix.name }}:${{ github.sha }}
