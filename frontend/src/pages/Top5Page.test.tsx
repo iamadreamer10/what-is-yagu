@@ -101,6 +101,14 @@ describe('부문별 TOP 5 화면 (F1, L1)', () => {
     expect(screen.getByRole('button', { name: '타점' })).toHaveAttribute('aria-pressed', 'true')
   })
 
+  it('"그래서 잘하는 거야?" 링크는 기록 읽는 법의 고른 부문 카드로 간다 (D-102)', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, board())))
+    renderAt('/top5?stat=era')
+
+    const link = await screen.findByRole('link', { name: /그래서 잘하는 거야\?/ })
+    expect(link).toHaveAttribute('href', '/guide#era')
+  })
+
   it('투수 탭을 누르면 투수 부문 칩이 나온다', async () => {
     vi.stubGlobal('fetch', vi.fn(() => respond(200, board())))
     renderAt('/top5')
