@@ -6,9 +6,9 @@
 
 - <https://what-is-yagu.kro.kr>
 
-AWS EC2(시드니) 한 대에서 Docker Compose로 돌아간다. HTTPS와 도메인은 아직 없어서 `http://`로 접속한다. 서버를 끄고 켜면 주소(IP)가 바뀔 수 있으니, 바뀌면 이 파일을 고친다.
+AWS EC2(시드니) 한 대에서 Docker Compose로 돌아간다. 도메인은 내도메인.한국 무료 서브도메인이고, HTTPS 인증서는 Caddy가 받아 스스로 갱신한다 (D-103, D-104). 서버 IP가 바뀌면 내도메인.한국의 A 레코드를 고친다.
 
-반영 방식: `develop`에 병합한 것은 서버에 가지 않는다. `develop`을 `main`으로 릴리스하는 PR을 병합하면 이미지가 올라가고, 서버가 5분마다 새 이미지를 가져간다 (D-082, D-085).
+반영 방식: `develop`에 병합한 것은 서버에 가지 않는다. `develop`을 `main`으로 릴리스하는 PR을 병합하면 이미지가 올라가고, 서버가 5분마다 새 이미지를 가져간다 (D-082, D-085). `deploy/`의 compose·Caddyfile은 서버가 가져가지 않으니, 바꾸면 서버에서 직접 받아 `docker compose up -d` 한다.
 
 ## 구성
 
