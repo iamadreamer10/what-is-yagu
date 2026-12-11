@@ -101,3 +101,4 @@
 | D-094 | 팀 순위에 "팀을 누르면 팀 소개"를 알리는 안내 한 줄과 줄마다 › 표시를 둔다 | `specs/005-4주차-개발/decisions.md` |
 | D-095 | 홈구장 위치는 카카오맵 지도로 사이트 안에서 보여 주고, "지도에서 보기"는 구장에 핀을 꽂은 카카오맵 링크로 바꾼다 | `specs/005-4주차-개발/decisions.md` |
 | D-103 | https는 내도메인.한국 무료 도메인과 Caddy로 연다 | `specs/005-4주차-개발/decisions.md` |
+| D-104 | Caddy에 인증서 알림 이메일을 넣어 Let's Encrypt가 막히면 ZeroSSL로 받는다 | `specs/005-4주차-개발/decisions.md` |
