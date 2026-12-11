@@ -13,7 +13,6 @@ export interface LeaderRow {
   team: TeamSummary
   value: number
   valueText: string
-  guide: { grade: number; label: string } | null
   searchUrl: string
 }
 

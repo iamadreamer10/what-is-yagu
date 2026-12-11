@@ -78,7 +78,12 @@ erDiagram
     }
     STAT_GUIDE {
         bigint id PK
-        string stat "타율, 홈런 …"
+        string stat "타율, 홈런, 도루, 평균자책점 (D-098)"
+        int basis_season "2026 KBO 기준"
+    }
+    STAT_NOTE {
+        bigint id PK
+        string stat "어떻게 쌓이나 (D-098)"
         int basis_season "2026 KBO 기준"
     }
     DOCUMENT {

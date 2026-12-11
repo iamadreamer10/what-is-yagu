@@ -3,6 +3,7 @@ package com.whatisyagu.content;
 import com.whatisyagu.domain.PositionGroup;
 import com.whatisyagu.domain.Roof;
 import com.whatisyagu.domain.StatCategory;
+import com.whatisyagu.domain.StatDirection;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -17,7 +18,9 @@ record ContentSet(
         List<NoteRow> notes,
         List<TransferRow> transfers,
         List<CheerSongRow> cheerSongs,
-        List<StadiumRow> stadiums) {
+        List<StadiumRow> stadiums,
+        List<StatGuideRow> statGuides,
+        List<StatNoteRow> statNotes) {
 
     record TeamRow(String code, String shortName, String fullName, String city, String stadiumName,
             String stadiumNote, String mainColor, String officialSiteUrl) {
@@ -50,6 +53,15 @@ record ContentSet(
     /** 구장 사실. 개장 연도·좌석 수가 있으면 source 가 있다 (AC-F1-20, D-093). 좌표는 둘 다 있거나 둘 다 없다 (D-095). */
     record StadiumRow(String name, Integer openedYear, Integer capacity, Roof roof, String source,
             Double latitude, Double longitude) {
+    }
+
+    /** 기준표 한 구간 (D-098). maxValue 가 null 이면 끝이 없다. explanation 은 비어 있을 수 있다 (D-100). */
+    record StatGuideRow(StatCategory stat, int basisSeason, StatDirection better, BigDecimal minValue,
+            BigDecimal maxValue, int grade, String label, String explanation, List<String> termSlugs) {
+    }
+
+    /** 부문 설명 "어떻게 쌓이나" (D-098). */
+    record StatNoteRow(StatCategory stat, int basisSeason, String note, List<String> termSlugs) {
     }
 
     /** 팀 대표 응원가 제목. 내가 고른다. source 는 비어 있을 수 있다 (D-092). */

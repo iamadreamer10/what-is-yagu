@@ -5,6 +5,8 @@ import com.whatisyagu.content.ContentSet.FeaturedRow;
 import com.whatisyagu.content.ContentSet.NoteRow;
 import com.whatisyagu.content.ContentSet.StadiumRow;
 import com.whatisyagu.content.ContentSet.StandingRow;
+import com.whatisyagu.content.ContentSet.StatGuideRow;
+import com.whatisyagu.content.ContentSet.StatNoteRow;
 import com.whatisyagu.content.ContentSet.StatRow;
 import com.whatisyagu.content.ContentSet.TeamRow;
 import com.whatisyagu.content.ContentSet.WinnerRow;
@@ -13,6 +15,8 @@ import com.whatisyagu.domain.KoreanSeriesWinner;
 import com.whatisyagu.domain.Player;
 import com.whatisyagu.domain.PlayerStat;
 import com.whatisyagu.domain.Stadium;
+import com.whatisyagu.domain.StatGuide;
+import com.whatisyagu.domain.StatNote;
 import com.whatisyagu.domain.Team;
 import com.whatisyagu.domain.TeamNote;
 import com.whatisyagu.domain.TeamStanding;
@@ -47,14 +51,17 @@ public class ContentImportService {
         ContentSet set = ContentParser.parse(contentDir);
         deleteAll();
         persist(set);
-        log.info("콘텐츠 적재 완료: 팀 {}, 우승 {}, 순위 {}, 선수 기록 {}, 대표 선수 {}, 특이사항 {} ({})",
+        log.info("콘텐츠 적재 완료: 팀 {}, 우승 {}, 순위 {}, 선수 기록 {}, 대표 선수 {}, 특이사항 {}, 기준표 구간 {}, 부문 설명 {} ({})",
                 set.teams().size(),
                 set.winners().size(), set.standings().size(), set.stats().size(),
-                set.featured().size(), set.notes().size(), contentDir.toAbsolutePath());
+                set.featured().size(), set.notes().size(), set.statGuides().size(), set.statNotes().size(),
+                contentDir.toAbsolutePath());
     }
 
     /** 가리키는 쪽(자식) 표부터 지운다. */
     private void deleteAll() {
+        em.createQuery("delete from StatGuide").executeUpdate();
+        em.createQuery("delete from StatNote").executeUpdate();
         em.createQuery("delete from FeaturedPlayer").executeUpdate();
         em.createQuery("delete from TeamNote").executeUpdate();
         em.createQuery("delete from PlayerStat").executeUpdate();
@@ -135,6 +142,15 @@ public class ContentImportService {
 
         for (CheerSongRow row : set.cheerSongs()) {
             teams.get(row.teamShortName()).setCheerSongTitle(row.title());
+        }
+
+        for (StatGuideRow row : set.statGuides()) {
+            em.persist(new StatGuide(row.stat(), row.basisSeason(), row.better(), row.minValue(), row.maxValue(),
+                    row.grade(), row.label(), row.explanation(), row.termSlugs().toArray(String[]::new)));
+        }
+
+        for (StatNoteRow row : set.statNotes()) {
+            em.persist(new StatNote(row.stat(), row.basisSeason(), row.note(), row.termSlugs().toArray(String[]::new)));
         }
     }
 }

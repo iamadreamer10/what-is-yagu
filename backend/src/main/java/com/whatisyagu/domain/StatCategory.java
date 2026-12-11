@@ -37,6 +37,11 @@ public enum StatCategory {
         return koreanName;
     }
 
+    /** 기준표 등급을 매기는 부문인가 (D-098). 나머지는 "어떻게 쌓이나" 설명만 있다. */
+    public boolean graded() {
+        return this == AVG || this == HR || this == SB || this == ERA;
+    }
+
     /** API 주소에 쓰는 영문 소문자 이름 (hr, era …). */
     public String code() {
         return name().toLowerCase();

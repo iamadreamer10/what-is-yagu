@@ -31,6 +31,63 @@ class ContentParserTest {
         assertThat(set.stats()).isNotEmpty();
         assertThat(set.cheerSongs()).hasSize(10);
         assertThat(set.stadiums()).hasSize(9);
+        assertThat(set.statGuides()).hasSize(18);
+        assertThat(set.statNotes()).hasSize(13);
+    }
+
+    @Test
+    void AC_F1_20_기준표_풀이와_용어는_비어도_되고_용어는_나눠_읽는다() {
+        ContentSet set = ContentParser.parse(REAL_CONTENT);
+        assertThat(set.statGuides()).allSatisfy(g -> assertThat(g.explanation()).isNull()); // D-100
+        assertThat(set.statNotes())
+                .filteredOn(n -> n.stat().koreanName().equals("출루율"))
+                .singleElement()
+                .satisfies(n -> assertThat(n.termSlugs()).containsExactly("hit", "walk", "hit-by-pitch"));
+    }
+
+    @Test
+    void AC_F1_20_기준표_구간이_겹치면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("stat-guides/stat_guides.csv", "홈런,2026,HIGH,20,30,3,", "홈런,2026,HIGH,20,32,3,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("홈런: 구간이 겹친다");
+    }
+
+    @Test
+    void AC_F1_20_기준표_구간이_비면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("stat-guides/stat_guides.csv", "도루,2026,HIGH,10,20,3,", "도루,2026,HIGH,12,20,3,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("도루: 구간 사이가 빈다");
+    }
+
+    @Test
+    void AC_F1_20_기준표_등급이_좋은_구간부터가_아니면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("stat-guides/stat_guides.csv", "평균자책점,2026,LOW,0,3.00,1,", "평균자책점,2026,LOW,0,3.00,2,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("평균자책점: 0 구간의 등급은 1이어야 한다");
+    }
+
+    @Test
+    void AC_F1_20_기준표에_등급_없는_부문이_있으면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("stat-guides/stat_guides.csv", "타율,2026,HIGH,0.330,,1,", "타점,2026,HIGH,0.330,,1,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("등급을 매기지 않는 부문이다 (타점)");
+    }
+
+    @Test
+    void AC_F1_20_설명_부문의_설명이_빠지면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("stat-guides/stat_notes.csv", "삼진,2026,타자를 스트라이크 세 개로 잡은 수.,\n", "");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("삼진 설명이 없다");
     }
 
     @Test

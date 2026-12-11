@@ -46,7 +46,6 @@ class LeaderboardService {
                 new TeamSummary(t.getCode(), t.getShortName(), t.getFullName(), t.getMainColor()),
                 s.getValue(),
                 s.getValueText(),
-                null, // 기록 기준표(stat_guides.csv)가 아직 없다. 생기면 구간을 찾아 붙인다 (AC-F1-09)
                 PlayerSearchLink.of(s.getPlayer().getName(), t.getFullName()));
     }
 }
