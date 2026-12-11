@@ -110,3 +110,4 @@
 | D-103 | https는 내도메인.한국 무료 도메인과 Caddy로 연다 | `specs/005-4주차-개발/decisions.md` |
 | D-104 | Caddy에 인증서 알림 이메일을 넣어 Let's Encrypt가 막히면 ZeroSSL로 받는다 | `specs/005-4주차-개발/decisions.md` |
 | D-105 | 주말 6시간을 기준으로 범위는 그대로 두고, M2를 1월 중순으로 당겨 M3를 1월 하순부터 시작한다 | `specs/006-출근-후-일정/decisions.md` |
+| D-106 | M3(야구 기본·리그 운영)를 M2(응원팀)보다 먼저 한다 | `specs/006-출근-후-일정/decisions.md` |
