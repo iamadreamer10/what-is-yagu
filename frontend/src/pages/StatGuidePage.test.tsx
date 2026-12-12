@@ -47,6 +47,8 @@ const guides: StatGuides = {
   ],
 }
 
+const docList = { docs: [{ slug: 'walk', title: '볼넷', kind: 'BASICS', who: ['BATTER'] }] }
+
 function respond(status: number, body: unknown) {
   return Promise.resolve({ ok: status >= 200 && status < 300, status, json: () => Promise.resolve(body) })
 }
@@ -101,6 +103,22 @@ describe('기록 읽는 법 화면 (F1, L1)', () => {
     renderAt('/guide')
     await screen.findByText('2026 KBO 기준')
     expect(screen.queryByText(/야구 기본부터/)).not.toBeInTheDocument()
+  })
+
+  it('AC-F1-29 야구 기본 문서가 있으면 "야구 기본부터" 줄이 있고 누르면 야구 기본 목록으로 간다', async () => {
+    vi.stubGlobal('fetch', vi.fn((url: string) => (url.startsWith('/api/docs') ? respond(200, docList) : respond(200, guides))))
+    renderAt('/guide')
+    expect(await screen.findByRole('link', { name: /야구 기본부터/ })).toHaveAttribute('href', '/basics')
+  })
+
+  it('관련 용어 칩은 문서가 있는 것만 보이고 그 문서로 간다 (D-097)', async () => {
+    vi.stubGlobal('fetch', vi.fn((url: string) => (url.startsWith('/api/docs') ? respond(200, docList) : respond(200, guides))))
+    renderAt('/guide')
+    const obp = within(await screen.findByRole('region', { name: /출루율/ }))
+    expect(await obp.findByRole('link', { name: /볼넷/ })).toHaveAttribute('href', '/docs/walk')
+    // batting-order 는 문서가 없어서 칩이 없다
+    const hr = within(screen.getByRole('region', { name: /홈런/ }))
+    expect(hr.queryByRole('list', { name: '관련 용어' })).not.toBeInTheDocument()
   })
 
   it('투수 칸으로 바꾸면 투수 카드가 나오고, 낮을수록 좋은 부문은 그렇게 적힌다', async () => {
