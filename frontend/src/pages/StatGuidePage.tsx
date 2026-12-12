@@ -4,6 +4,7 @@ import { fetchStatGuides, type StatCard, type StatGuides } from '../api/statGuid
 import { bandRange } from '../statGuideFormat'
 import { findStat, type Group } from '../stats'
 import { useApi } from '../useApi'
+import { useDocs } from '../useDocs'
 
 const GROUP_LABEL: Record<Group, string> = { BATTER: '타자', PITCHER: '투수' }
 
@@ -39,6 +40,9 @@ export default function StatGuidePage() {
 }
 
 function Guide({ data }: { data: StatGuides }) {
+  const docs = useDocs()
+  const titles = new Map(docs.map((d) => [d.slug, d.title]))
+  const hasBasics = docs.some((d) => d.kind === 'BASICS')
   const { hash } = useLocation()
   const target = hash.replace('#', '')
   const [group, setGroup] = useState<Group>(findStat(target)?.group ?? 'BATTER')
@@ -68,7 +72,16 @@ function Guide({ data }: { data: StatGuides }) {
       <p className="mb-3 text-xs text-ink-soft">
         주전으로 한 시즌(144경기)을 다 뛴 선수 기준 ※ 리그 트렌드에 따라 달라질 수 있음
       </p>
-      {/* "무슨 소리인지 모르겠어요 → 야구 기본부터" 는 야구 기본 문서가 생기면 둔다 (D-101, AC-F1-29) */}
+      {/* 야구 기본 문서가 없으면 숨긴다 (D-101, AC-F1-29) */}
+      {hasBasics && (
+        <Link
+          to="/basics"
+          className="mb-3 flex items-center justify-between rounded-lg bg-primary-tint px-3 py-2 text-sm"
+        >
+          <span className="text-ink-soft">무슨 소리인지 모르겠어요</span>
+          <span className="font-semibold text-primary">야구 기본부터 →</span>
+        </Link>
+      )}
 
       <div role="tablist" aria-label="타자 또는 투수" className="grid grid-cols-2 gap-1 rounded-lg bg-surface p-1">
         {(['BATTER', 'PITCHER'] as const).map((g) => (
@@ -89,14 +102,14 @@ function Guide({ data }: { data: StatGuides }) {
 
       <div className="mt-4 space-y-4">
         {cards.map((c) => (
-          <Card key={c.stat} card={c} />
+          <Card key={c.stat} card={c} titles={titles} />
         ))}
       </div>
     </div>
   )
 }
 
-function Card({ card }: { card: StatCard }) {
+function Card({ card, titles }: { card: StatCard; titles: Map<string, string> }) {
   const graded = card.bands.length > 0
   const qualify = QUALIFY[card.stat]
   return (
@@ -124,6 +137,7 @@ function Card({ card }: { card: StatCard }) {
                   <p className="ml-auto text-right text-sm font-semibold">{b.label}</p>
                 </div>
                 {b.explanation && <p className="mt-0.5 text-sm text-ink-soft">{b.explanation}</p>}
+                <TermChips slugs={b.termSlugs} titles={titles} />
               </div>
             </li>
           ))}
@@ -134,6 +148,7 @@ function Card({ card }: { card: StatCard }) {
         <div className={graded ? 'mt-4 border-t border-line pt-3' : ''}>
           {!graded && <p className="mb-1 text-xs font-semibold text-ink-soft">어떻게 쌓이나</p>}
           <p className="text-sm leading-relaxed">{card.note}</p>
+          <TermChips slugs={card.termSlugs} titles={titles} />
         </div>
       )}
 
@@ -148,6 +163,26 @@ function Card({ card }: { card: StatCard }) {
         </p>
       )}
     </section>
+  )
+}
+
+/** 관련 용어 칩. 문서가 있는 것만 보인다 (D-097). */
+function TermChips({ slugs, titles }: { slugs: string[]; titles: Map<string, string> }) {
+  const shown = slugs.filter((s) => titles.has(s))
+  if (shown.length === 0) return null
+  return (
+    <ul aria-label="관련 용어" className="mt-2 flex flex-wrap gap-1.5">
+      {shown.map((s) => (
+        <li key={s}>
+          <Link
+            to={`/docs/${s}`}
+            className="inline-block rounded-full border border-line bg-card px-2.5 py-0.5 text-xs font-semibold text-primary"
+          >
+            {titles.get(s)} ›
+          </Link>
+        </li>
+      ))}
+    </ul>
   )
 }
 

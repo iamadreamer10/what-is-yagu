@@ -232,6 +232,132 @@ class ContentParserTest {
                 .hasMessageContaining("떠난 팀(삼성)의 대표 선수");
     }
 
+    // ---- 문서 (spec 5장 Document) ----
+
+    @Test
+    void AC_F1_20_진짜_문서는_검사를_통과하고_칸을_나눠_읽는다() {
+        ContentSet set = ContentParser.parse(REAL_CONTENT);
+        assertThat(set.docs()).hasSize(28);
+        ContentSet.DocRow strikeBall = doc(set, "strike-ball");
+        assertThat(strikeBall.title()).isEqualTo("스트라이크와 볼");
+        assertThat(strikeBall.definition()).startsWith("투수의 공이 **스트라이크 존**");
+        assertThat(strikeBall.explanation()).startsWith("- **스트라이크 존**");
+        // 사람에게 남긴 주석은 밈 글에 들어가지 않는다
+        assertThat(strikeBall.meme()).isEqualTo("\"공을 네모 안에 넣어\"");
+        assertThat(strikeBall.memeVideoId()).isEqualTo("mJUuPic6N7k");
+        assertThat(doc(set, "pitcher-roles").statLinks()).extracting(s -> s.code()).containsExactly("w", "hld", "sv");
+        assertThat(doc(set, "positions").diagram()).isEqualTo("positions.svg");
+        assertThat(doc(set, "positions").emotions()).isEmpty();
+        assertThat(doc(set, "hit").meme()).isNull();
+    }
+
+    @Test
+    void AC_F1_15_AC_F1_20_관련_문서가_없는_slug면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/hit.md", "related: [batted-ball-out,", "related: [no-such-doc,");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("docs hit: related 에 없는 문서다 (no-such-doc)");
+    }
+
+    @Test
+    void AC_F1_20_slug가_파일_이름과_다르면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/hit.md", "slug: hit\n", "slug: hits\n");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("docs/basics/hit.md: slug(hits)가 파일 이름과 다르다");
+    }
+
+    @Test
+    void AC_F1_20_없는_누가_꼬리표를_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/pitcher-roles.md", "who: [PITCHER]", "who: [PITCHERS]");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("pitcher-roles.md: who 에 없는 값이다 (PITCHERS)");
+    }
+
+    @Test
+    void AC_F1_20_밈_글_없이_밈_영상만_있으면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/strike-ball.md", "## 밈\n\n\"공을 네모 안에 넣어\"\n", "");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("strike-ball.md: 밈 글이 없으면 meme_video_id 를 둘 수 없다");
+    }
+
+    @Test
+    void AC_F1_20_영상_제목이_빠지면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/double-play.md", "scene_video_title: 끝내기 병살타 모음\n", "");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("double-play.md: scene_video_id 이(가) 있으면 scene_video_title 도 있어야 한다");
+    }
+
+    @Test
+    void AC_F1_20_그림_파일이_없으면_잡는다() throws IOException {
+        copyContent();
+        Files.delete(dir.resolve("images/positions.svg"));
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("positions.md: 그림 파일이 없다 (images/positions.svg)");
+    }
+
+    @Test
+    void AC_F1_20_그림_설명이_빠지면_잡는다() throws IOException {
+        copyContent();
+        Path file = dir.resolve("docs/basics/positions.md");
+        String text = Files.readString(file, StandardCharsets.UTF_8).replace("\r\n", "\n");
+        Files.writeString(file, text.replaceAll("diagram_alt: .*\n", ""), StandardCharsets.UTF_8);
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("positions.md: diagram 이(가) 있으면 diagram_alt 도 있어야 한다");
+    }
+
+    @Test
+    void AC_F1_20_없는_기록_부문_코드를_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/pitcher-roles.md", "stat_links: [w, hld, sv]", "stat_links: [w, hld, save]");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("pitcher-roles.md: stat_links 에 없는 부문 코드다 (save)");
+    }
+
+    @Test
+    void AC_F1_20_풀이_칸이_없거나_모르는_칸이면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/hit.md", "## 풀이", "## 설명");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("hit.md: 모르는 칸이다 (## 설명)")
+                .hasMessageContaining("hit.md: \"## 풀이\" 칸이 없거나 비었다");
+    }
+
+    @Test
+    void AC_F1_20_머리말_칸_이름이_틀리면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/hit.md", "related:", "relate:");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("hit.md: 모르는 머리말 칸이다 (relate)")
+                .hasMessageContaining("hit.md: related 이(가) 비었다");
+    }
+
+    @Test
+    void AC_F1_20_목록_순서가_겹치면_잡는다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/pitcher-roles.md", "display_order: 28", "display_order: 27");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("display_order 27 이(가) 겹친다");
+    }
+
+    private static ContentSet.DocRow doc(ContentSet set, String slug) {
+        return set.docs().stream().filter(d -> d.slug().equals(slug)).findFirst().orElseThrow();
+    }
+
     private void copyContent() throws IOException {
         try (Stream<Path> paths = Files.walk(REAL_CONTENT)) {
             for (Path source : (Iterable<Path>) paths::iterator) {

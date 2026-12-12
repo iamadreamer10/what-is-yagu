@@ -141,7 +141,7 @@ paths:
     get:
       tags: [DOC]
       summary: 문서 상세
-      description: 정의, 풀이, 장면 예시, 밈(있을 때만), 꼬리표, 관련 문서 (AC-F1-14, 15)
+      description: 정의, 풀이, 장면 영상·밈(있을 때만), 꼬리표, 관련 문서 (AC-F1-14, 15, D-113)
       x-actor: 유저
       operationId: getDoc
       parameters:
@@ -483,15 +483,38 @@ components:
 
     DocDetail:
       type: object
-      required: [slug, title, kind, definition, explanation, scene, who, emotions, related]
+      required: [slug, title, kind, definition, explanation, who, emotions, related]
       properties:
         slug: { type: string, example: batted-ball-out }
         title: { type: string, example: 타구가 아웃이 되는 조건 }
         kind: { $ref: '#/components/schemas/DocKind' }
         definition: { type: string, description: 정의 }
         explanation: { type: string, description: 짧은 풀이 }
-        scene: { type: string, description: 이런 장면에서 (D-053) }
         meme: { type: string, nullable: true, description: 밈. null이면 화면에서 숨긴다 (AC-F1-14) }
+        memeVideo:
+          type: object
+          nullable: true
+          description: 밈 유튜브 영상 (D-107). meme이 있을 때만 올 수 있다. 썸네일·링크 주소는 화면이 videoId로 만든다
+          required: [videoId, title]
+          properties:
+            videoId: { type: string, example: aBcDeFgHiJk }
+            title: { type: string }
+        sceneVideo:
+          type: object
+          nullable: true
+          description: 실제 경기 장면 유튜브 영상 (D-108, D-111). 채널은 묻지 않는다. 썸네일·링크 주소는 화면이 videoId로 만든다
+          required: [videoId, title]
+          properties:
+            videoId: { type: string, example: aBcDeFgHiJk }
+            title: { type: string }
+        diagram:
+          type: object
+          nullable: true
+          description: 직접 그린 설명 그림 (D-115). 화면은 정의 아래에 보인다
+          required: [url, alt]
+          properties:
+            url: { type: string, example: /images/positions.svg }
+            alt: { type: string }
         who:
           type: array
           items: { $ref: '#/components/schemas/Who' }
@@ -507,3 +530,12 @@ components:
             properties:
               slug: { type: string, example: force-out-tag-out }
               title: { type: string, example: 포스 아웃과 태그 아웃 }
+        statLinks:
+          type: array
+          description: 기록 읽는 법 부문 카드 링크 (D-116). 화면은 /guide#{stat}로 잇는다
+          items:
+            type: object
+            required: [stat, label]
+            properties:
+              stat: { $ref: '#/components/schemas/StatCode' }
+              label: { type: string, example: 세이브 }

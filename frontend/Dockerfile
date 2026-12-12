@@ -13,4 +13,6 @@ RUN npm run build
 FROM nginx:1.29-alpine
 COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /src/frontend/dist /usr/share/nginx/html
+# 문서 그림은 content/ 에 한 벌만 두고 /images/ 로 내보낸다 (D-115)
+COPY content/images /usr/share/nginx/html/images
 EXPOSE 80

@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 70 400 330" role="img" aria-labelledby="t">
+  <title id="t">수비 위치 9곳. 아래 홈에서 위로 투수, 그 뒤 내야 네 자리, 맨 위 외야 세 자리</title>
+  <style>
+    .grass { fill: #dcefd9; }
+    .dirt  { fill: #ecd9bd; }
+    .line  { stroke: #ffffff; stroke-width: 2; fill: none; }
+    .base  { fill: #ffffff; stroke: #8a7a63; stroke-width: 1; }
+    .dot   { fill: #1f4e8c; }
+    .num   { fill: #ffffff; font: 700 13px sans-serif; text-anchor: middle; dominant-baseline: central; }
+    .name  { fill: #222222; font: 600 12px sans-serif; text-anchor: middle; }
+    @media (prefers-color-scheme: dark) {
+      .grass { fill: #24402a; }
+      .dirt  { fill: #5a4a35; }
+      .line  { stroke: #d8d8d8; }
+      .dot   { fill: #6fa3e6; }
+      .num   { fill: #10161f; }
+      .name  { fill: #eeeeee; }
+    }
+  </style>
+
+  <!-- 외야 잔디: 홈에서 부채꼴 -->
+  <path class="grass" d="M200 360 L20 180 A255 255 0 0 1 380 180 Z"/>
+  <!-- 내야 흙 -->
+  <path class="dirt" d="M200 360 L105 265 A135 135 0 0 1 295 265 Z"/>
+  <!-- 파울 라인 -->
+  <path class="line" d="M200 360 L20 180 M200 360 L380 180"/>
+  <!-- 다이아몬드 -->
+  <path class="line" d="M200 350 L270 280 L200 210 L130 280 Z"/>
+  <!-- 마운드 -->
+  <circle class="dirt" cx="200" cy="284" r="12"/>
+
+  <!-- 베이스 -->
+  <rect class="base" x="264" y="274" width="12" height="12" transform="rotate(45 270 280)"/>
+  <rect class="base" x="194" y="204" width="12" height="12" transform="rotate(45 200 210)"/>
+  <rect class="base" x="124" y="274" width="12" height="12" transform="rotate(45 130 280)"/>
+  <path class="base" d="M193 350 L207 350 L207 357 L200 363 L193 357 Z"/>
+
+  <!-- 수비 위치: 번호 원 + 이름 -->
+  <g>
+    <circle class="dot" cx="200" cy="284" r="11"/><text class="num" x="200" y="284">1</text>
+    <text class="name" x="235" y="300">투수</text>
+
+    <circle class="dot" cx="200" cy="378" r="11"/><text class="num" x="200" y="378">2</text>
+    <text class="name" x="238" y="382">포수</text>
+
+    <circle class="dot" cx="285" cy="258" r="11"/><text class="num" x="285" y="258">3</text>
+    <text class="name" x="285" y="242">1루수</text>
+
+    <circle class="dot" cx="245" cy="200" r="11"/><text class="num" x="245" y="200">4</text>
+    <text class="name" x="245" y="184">2루수</text>
+
+    <circle class="dot" cx="115" cy="258" r="11"/><text class="num" x="115" y="258">5</text>
+    <text class="name" x="115" y="242">3루수</text>
+
+    <circle class="dot" cx="155" cy="200" r="11"/><text class="num" x="155" y="200">6</text>
+    <text class="name" x="155" y="184">유격수</text>
+
+    <circle class="dot" cx="95" cy="165" r="11"/><text class="num" x="95" y="165">7</text>
+    <text class="name" x="95" y="149">좌익수</text>
+
+    <circle class="dot" cx="200" cy="130" r="11"/><text class="num" x="200" y="130">8</text>
+    <text class="name" x="200" y="114">중견수</text>
+
+    <circle class="dot" cx="305" cy="165" r="11"/><text class="num" x="305" y="165">9</text>
+    <text class="name" x="305" y="149">우익수</text>
+  </g>
+</svg>

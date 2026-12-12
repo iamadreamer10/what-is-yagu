@@ -1,6 +1,7 @@
 package com.whatisyagu.content;
 
 import com.whatisyagu.content.ContentSet.CheerSongRow;
+import com.whatisyagu.content.ContentSet.DocRow;
 import com.whatisyagu.content.ContentSet.FeaturedRow;
 import com.whatisyagu.content.ContentSet.NoteRow;
 import com.whatisyagu.content.ContentSet.StadiumRow;
@@ -10,6 +11,8 @@ import com.whatisyagu.content.ContentSet.StatNoteRow;
 import com.whatisyagu.content.ContentSet.StatRow;
 import com.whatisyagu.content.ContentSet.TeamRow;
 import com.whatisyagu.content.ContentSet.WinnerRow;
+import com.whatisyagu.domain.Document;
+import com.whatisyagu.domain.DocumentTag;
 import com.whatisyagu.domain.FeaturedPlayer;
 import com.whatisyagu.domain.KoreanSeriesWinner;
 import com.whatisyagu.domain.Player;
@@ -22,8 +25,10 @@ import com.whatisyagu.domain.TeamNote;
 import com.whatisyagu.domain.TeamStanding;
 import jakarta.persistence.EntityManager;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -51,15 +56,19 @@ public class ContentImportService {
         ContentSet set = ContentParser.parse(contentDir);
         deleteAll();
         persist(set);
-        log.info("콘텐츠 적재 완료: 팀 {}, 우승 {}, 순위 {}, 선수 기록 {}, 대표 선수 {}, 특이사항 {}, 기준표 구간 {}, 부문 설명 {} ({})",
+        log.info("콘텐츠 적재 완료: 팀 {}, 우승 {}, 순위 {}, 선수 기록 {}, 대표 선수 {}, 특이사항 {}, 기준표 구간 {}, 부문 설명 {}, 문서 {} ({})",
                 set.teams().size(),
                 set.winners().size(), set.standings().size(), set.stats().size(),
                 set.featured().size(), set.notes().size(), set.statGuides().size(), set.statNotes().size(),
+                set.docs().size(),
                 contentDir.toAbsolutePath());
     }
 
     /** 가리키는 쪽(자식) 표부터 지운다. */
     private void deleteAll() {
+        // 꼬리표는 문서에 딸린 표라 JPQL 일괄 삭제가 지우지 않는다. 먼저 지운다
+        em.createNativeQuery("delete from document_tag").executeUpdate();
+        em.createQuery("delete from Document").executeUpdate();
         em.createQuery("delete from StatGuide").executeUpdate();
         em.createQuery("delete from StatNote").executeUpdate();
         em.createQuery("delete from FeaturedPlayer").executeUpdate();
@@ -151,6 +160,20 @@ public class ContentImportService {
 
         for (StatNoteRow row : set.statNotes()) {
             em.persist(new StatNote(row.stat(), row.basisSeason(), row.note(), row.termSlugs().toArray(String[]::new)));
+        }
+
+        for (DocRow row : set.docs()) {
+            List<DocumentTag> tags = new ArrayList<>();
+            row.who().forEach(w -> tags.add(DocumentTag.who(w)));
+            row.emotions().forEach(e -> tags.add(DocumentTag.emotion(e)));
+            Document doc = new Document(row.slug(), row.kind(), row.title(), row.definition(), row.explanation(),
+                    row.meme(), row.displayOrder(), tags);
+            doc.setMemeVideo(row.memeVideoId(), row.memeVideoTitle());
+            doc.setSceneVideo(row.sceneVideoId(), row.sceneVideoTitle());
+            doc.setDiagram(row.diagram(), row.diagramAlt());
+            doc.setLinks(row.related().toArray(String[]::new),
+                    row.statLinks().stream().map(s -> s.code()).toArray(String[]::new));
+            em.persist(doc);
         }
     }
 }
