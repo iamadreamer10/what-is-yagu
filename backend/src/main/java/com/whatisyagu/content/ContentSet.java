@@ -1,9 +1,12 @@
 package com.whatisyagu.content;
 
+import com.whatisyagu.domain.DocKind;
+import com.whatisyagu.domain.Emotion;
 import com.whatisyagu.domain.PositionGroup;
 import com.whatisyagu.domain.Roof;
 import com.whatisyagu.domain.StatCategory;
 import com.whatisyagu.domain.StatDirection;
+import com.whatisyagu.domain.Who;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
@@ -20,7 +23,8 @@ record ContentSet(
         List<CheerSongRow> cheerSongs,
         List<StadiumRow> stadiums,
         List<StatGuideRow> statGuides,
-        List<StatNoteRow> statNotes) {
+        List<StatNoteRow> statNotes,
+        List<DocRow> docs) {
 
     record TeamRow(String code, String shortName, String fullName, String city, String stadiumName,
             String stadiumNote, String mainColor, String officialSiteUrl) {
@@ -66,5 +70,15 @@ record ContentSet(
 
     /** 팀 대표 응원가 제목. 내가 고른다. source 는 비어 있을 수 있다 (D-092). */
     record CheerSongRow(String teamShortName, String title, String source) {
+    }
+
+    /**
+     * 문서 하나 (spec 5장 Document). 영상·그림은 id(파일)와 제목(설명)이 둘 다 있거나 둘 다 없다.
+     * related 는 모두 있는 slug 이다 (AC-F1-15, 20).
+     */
+    record DocRow(String slug, DocKind kind, String title, String definition, String explanation, String meme,
+            String memeVideoId, String memeVideoTitle, String sceneVideoId, String sceneVideoTitle,
+            String diagram, String diagramAlt, List<Who> who, List<Emotion> emotions, List<String> related,
+            List<StatCategory> statLinks, int displayOrder) {
     }
 }

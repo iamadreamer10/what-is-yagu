@@ -43,6 +43,13 @@ class ContentImportTest {
     }
 
     @Test
+    void 시작할_때_문서와_꼬리표가_들어간다() {
+        assertThat(count("Document")).isEqualTo(28);
+        assertThat(scalar("select count(t) from Document d join d.tags t where d.slug = 'strike-ball'"))
+                .isEqualTo(4); // 누가 3 + 감정 1
+    }
+
+    @Test
     void AC_F1_03_우승_횟수는_우승_목록에서_센_값이고_현대는_세지_않는다() {
         long kiaTitles = scalar("select count(w) from KoreanSeriesWinner w where w.team.shortName = 'KIA'");
         long noTeam = scalar("select count(w) from KoreanSeriesWinner w where w.team is null");

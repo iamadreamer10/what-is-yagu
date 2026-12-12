@@ -17,7 +17,7 @@
 | 1 | 작업 단위 폴더와 Issue (#57) | 이 폴더 | AI | 완료 (12-11) |
 | 2 | "타구가 아웃이 되는 조건" 초안 | `content/docs/basics/` 문서 1개 | AI 초안 → 나 다듬기 | AI 초안 씀 (12-11), 다듬기 대기 |
 | 3 | 타순·중심타선을 범위에 넣을지 (D-097) | 결정 | 나 | 대기 |
-| 4 | 적재와 slug 검사, `GET /api/docs`·`/api/docs/{slug}` | 백엔드 | AI | 대기 |
+| 4 | 적재와 slug 검사, `GET /api/docs`·`/api/docs/{slug}` | 백엔드 | AI | 완료 (12-13, 테스트 통과, D-117) |
 | 5 | 야구 기본 목록·문서 상세 화면 | 프론트 | AI | 대기 |
 | 6 | 나머지 기본 문서, 리그 운영 문서 | `content/docs/` | 나 / AI | 기본 28개 초안·검토 끝 (12-13), 리그 운영 대기 |
 
@@ -38,5 +38,6 @@
   - `strike-ball` 밈 한 줄 (누가 언제 쓰는 말인지)
   - `batted-ball-out` 다듬기 (작업표 2)
 - 확인 필요 주석이 남은 문서: `video-review`(일반 판독 횟수·신청 시간), `rainout`(강우콜드 5회 기준, 포스트시즌 서스펜디드는 기사 기준)
-- 적재 검사에 넣을 것: related slug 존재, meme_video는 meme 필수, diagram 파일 존재·diagram_alt 필수 (D-115), stat_links 코드 (D-116)
+- 적재 검사: related slug 존재, meme_video는 meme 필수, diagram 파일 존재·diagram_alt 필수 (D-115), stat_links 코드 (D-116)는 넣었다 (12-13). 더한 형식 검사는 D-117.
+- 그림 주소(`/images/positions.svg`)를 실제로 내보내는 설정은 화면 작업(작업표 5) 때 한다.
 - 다음: 리그 운영 문서 (구단 수, 정규시즌, 순위, 가을야구, 일정. 상한 2h)
