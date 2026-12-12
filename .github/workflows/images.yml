@@ -9,6 +9,7 @@ on:
     paths:
       - "backend/**"
       - "frontend/**"
+      - "content/images/**"
       - ".dockerignore"
       - ".github/workflows/images.yml"
   push:

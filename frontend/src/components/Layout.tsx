@@ -4,7 +4,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router'
 // 아래 탭 5개 (D-090). 화면이 아직 없는 것은 "준비 중" 화면으로 간다.
 const TABS: { to: string; label: string; also?: string[] }[] = [
   { to: '/', label: '홈' },
-  { to: '/basics', label: '야구 기본' },
+  { to: '/basics', label: '야구 기본', also: ['/docs/'] },
   { to: '/league', label: '리그 운영' },
   { to: '/guide', label: '기록 읽는 법' },
   { to: '/standings', label: '팀·선수', also: ['/top5', '/teams/'] },
@@ -13,6 +13,7 @@ const TABS: { to: string; label: string; also?: string[] }[] = [
 /** 상위 화면 (D-089). 아래 탭으로 바로 가는 화면은 상위 화면이 없다. */
 function parentOf(pathname: string): { to: string; label: string } | null {
   if (pathname.startsWith('/teams/')) return { to: '/standings', label: '팀 순위로' }
+  if (pathname.startsWith('/docs/')) return { to: '/basics', label: '야구 기본 목록으로' }
   return null
 }
 

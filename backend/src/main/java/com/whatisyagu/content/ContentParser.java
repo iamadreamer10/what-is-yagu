@@ -1,6 +1,7 @@
 package com.whatisyagu.content;
 
 import com.whatisyagu.content.ContentSet.CheerSongRow;
+import com.whatisyagu.content.ContentSet.DocRow;
 import com.whatisyagu.content.ContentSet.FeaturedRow;
 import com.whatisyagu.content.ContentSet.NoteRow;
 import com.whatisyagu.content.ContentSet.StadiumRow;
@@ -11,10 +12,13 @@ import com.whatisyagu.content.ContentSet.StatRow;
 import com.whatisyagu.content.ContentSet.TeamRow;
 import com.whatisyagu.content.ContentSet.TransferRow;
 import com.whatisyagu.content.ContentSet.WinnerRow;
+import com.whatisyagu.domain.DocKind;
+import com.whatisyagu.domain.Emotion;
 import com.whatisyagu.domain.PositionGroup;
 import com.whatisyagu.domain.Roof;
 import com.whatisyagu.domain.StatCategory;
 import com.whatisyagu.domain.StatDirection;
+import com.whatisyagu.domain.Who;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -29,6 +33,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.function.Function;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
@@ -61,7 +67,7 @@ final class ContentParser {
         if (!Files.isDirectory(root)) {
             problems.add("콘텐츠 폴더가 없다: " + root);
             return new ContentSet(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-                    List.of(), List.of());
+                    List.of(), List.of(), List.of());
         }
         List<TeamRow> teams = parseTeams();
         Set<String> teamNames = new HashSet<>();
@@ -85,8 +91,9 @@ final class ContentParser {
         List<StadiumRow> stadiums = parseStadiums(stadiumNames);
         List<StatGuideRow> statGuides = parseStatGuides();
         List<StatNoteRow> statNotes = parseStatNotes();
+        List<DocRow> docs = parseDocs();
         return new ContentSet(teams, winners, standings, stats, featured, notes, transfers, cheerSongs, stadiums,
-                statGuides, statNotes);
+                statGuides, statNotes, docs);
     }
 
     // ---- 기록 기준표 (D-048, D-098, D-100) ----
@@ -249,6 +256,209 @@ final class ContentParser {
             return List.of();
         }
         return Stream.of(value.split("\\|")).map(String::trim).filter(s -> !s.isEmpty()).toList();
+    }
+
+    // ---- 문서 (spec 5장 Document, D-107, D-108, D-115, D-116) ----
+
+    private static final Pattern SLUG = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
+    private static final Pattern VIDEO_ID = Pattern.compile("[A-Za-z0-9_-]{11}");
+    private static final Pattern DIAGRAM_FILE = Pattern.compile("[a-z0-9-]+\\.svg");
+    private static final Set<String> FRONT_KEYS = Set.of("slug", "title", "kind", "who", "emotions", "related",
+            "display_order", "meme_video_id", "meme_video_title", "scene_video_id", "scene_video_title", "diagram",
+            "diagram_alt", "stat_links");
+    private static final List<String> SECTIONS = List.of("정의", "풀이", "밈");
+
+    /** content/docs/<종류>/*.md. 아직 없는 종류 폴더는 문서가 없는 것이다. */
+    private List<DocRow> parseDocs() {
+        List<DocRow> result = new ArrayList<>();
+        for (DocKind kind : DocKind.values()) {
+            Path folder = root.resolve("docs").resolve(kind.folder());
+            if (!Files.isDirectory(folder)) {
+                continue;
+            }
+            try (Stream<Path> files = Files.list(folder)) {
+                for (Path file : files.filter(f -> f.getFileName().toString().endsWith(".md")).sorted().toList()) {
+                    DocRow row = parseDoc(file, kind);
+                    if (row != null) {
+                        result.add(row);
+                    }
+                }
+            } catch (IOException e) {
+                problems.add("docs/" + kind.folder() + " 폴더를 읽을 수 없다: " + e.getMessage());
+            }
+        }
+        checkDocLinks(result);
+        return result;
+    }
+
+    private DocRow parseDoc(Path file, DocKind kind) {
+        String fileName = file.getFileName().toString();
+        String where = "docs/" + kind.folder() + "/" + fileName;
+        List<String> found = new ArrayList<>();
+        MarkdownDoc doc = MarkdownDoc.read(file, found);
+        found.forEach(p -> problems.add("docs/" + kind.folder() + "/" + p));
+        if (doc == null) {
+            return null;
+        }
+        Map<String, String> f = doc.frontMatter();
+        f.keySet().stream().filter(k -> !FRONT_KEYS.contains(k))
+                .forEach(k -> problems.add(where + ": 모르는 머리말 칸이다 (" + k + ")"));
+
+        String slug = limited(f, "slug", 60, where);
+        if (slug != null && !SLUG.matcher(slug).matches()) {
+            problems.add(where + ": slug 는 영문 소문자·숫자·- 만 쓴다 (" + slug + ")");
+        }
+        if (slug != null && !fileName.equals(slug + ".md")) {
+            problems.add(where + ": slug(" + slug + ")가 파일 이름과 다르다");
+        }
+        String title = limited(f, "title", 60, where);
+        String kindText = required(f, "kind", where);
+        if (kindText != null && !kindText.equals(kind.name())) {
+            problems.add(where + ": kind(" + kindText + ")가 폴더(" + kind.name() + ")와 다르다");
+        }
+        Integer order = intValue(f, "display_order", where);
+        List<Who> who = enumList(f, "who", Who::valueOf, where);
+        List<Emotion> emotions = enumList(f, "emotions", Emotion::valueOf, where);
+        List<String> related = stringList(f, "related", where);
+        List<StatCategory> statLinks = optionalList(f, "stat_links", where).stream()
+                .map(code -> {
+                    StatCategory stat = StatCategory.fromCode(code).orElse(null);
+                    if (stat == null) {
+                        problems.add(where + ": stat_links 에 없는 부문 코드다 (" + code + ")");
+                    }
+                    return stat;
+                })
+                .filter(s -> s != null).distinct().toList();
+
+        String[] memeVideo = pair(f, "meme_video_id", "meme_video_title", 100, where);
+        String[] sceneVideo = pair(f, "scene_video_id", "scene_video_title", 150, where);
+        for (String[] video : List.of(memeVideo, sceneVideo)) {
+            if (video[0] != null && !VIDEO_ID.matcher(video[0]).matches()) {
+                problems.add(where + ": 유튜브 영상 ID는 11자다 (" + video[0] + ")");
+            }
+        }
+        String[] diagram = pair(f, "diagram", "diagram_alt", 200, where);
+        if (diagram[0] != null) {
+            if (!DIAGRAM_FILE.matcher(diagram[0]).matches()) {
+                problems.add(where + ": diagram 은 images/ 안의 .svg 파일 이름이다 (" + diagram[0] + ")");
+            } else if (!Files.isRegularFile(root.resolve("images").resolve(diagram[0]))) {
+                problems.add(where + ": 그림 파일이 없다 (images/" + diagram[0] + ")");
+            }
+        }
+
+        Map<String, String> sections = doc.sections();
+        sections.keySet().stream().filter(h -> !SECTIONS.contains(h))
+                .forEach(h -> problems.add(where + ": 모르는 칸이다 (## " + h + "). 정의, 풀이, 밈만 쓴다"));
+        List<String> sectionOrder = sections.keySet().stream().filter(SECTIONS::contains).toList();
+        List<String> expected = SECTIONS.stream().filter(sections::containsKey).toList();
+        if (!sectionOrder.equals(expected)) {
+            problems.add(where + ": 칸 순서는 정의, 풀이, 밈이다");
+        }
+        String definition = requiredSection(sections, "정의", where);
+        String explanation = requiredSection(sections, "풀이", where);
+        String meme = blankToNull(sections.get("밈"));
+        if (memeVideo[0] != null && meme == null) {
+            problems.add(where + ": 밈 글이 없으면 meme_video_id 를 둘 수 없다 (D-107)");
+        }
+
+        if (slug == null || title == null || order == null || who == null || emotions == null || related == null
+                || definition == null || explanation == null) {
+            return null;
+        }
+        return new DocRow(slug, kind, title, definition, explanation, meme, memeVideo[0], memeVideo[1],
+                sceneVideo[0], sceneVideo[1], diagram[0], diagram[1], who, emotions, related, statLinks, order);
+    }
+
+    /** slug 가 겹치지 않는지, 같은 종류 안에서 display_order 가 겹치지 않는지, related 가 있는 문서인지 (AC-F1-15, 20). */
+    private void checkDocLinks(List<DocRow> docs) {
+        Set<String> slugs = new HashSet<>();
+        Set<String> orders = new HashSet<>();
+        for (DocRow d : docs) {
+            if (!slugs.add(d.slug())) {
+                problems.add("docs: slug 가 겹친다 (" + d.slug() + ")");
+            }
+            if (!orders.add(d.kind() + "|" + d.displayOrder())) {
+                problems.add("docs/" + d.kind().folder() + ": display_order " + d.displayOrder() + " 이(가) 겹친다 ("
+                        + d.slug() + ")");
+            }
+        }
+        for (DocRow d : docs) {
+            for (String target : d.related()) {
+                if (target.equals(d.slug())) {
+                    problems.add("docs " + d.slug() + ": related 에 자기 자신이 있다");
+                } else if (!slugs.contains(target)) {
+                    problems.add("docs " + d.slug() + ": related 에 없는 문서다 (" + target + ")");
+                }
+            }
+        }
+    }
+
+    /** 둘 다 있거나 둘 다 없다. 앞은 id·파일, 뒤는 제목·설명. */
+    private String[] pair(Map<String, String> f, String idKey, String textKey, int textMax, String where) {
+        String id = blankToNull(f.get(idKey));
+        String text = blankToNull(f.get(textKey));
+        if (id != null && text == null) {
+            problems.add(where + ": " + idKey + " 이(가) 있으면 " + textKey + " 도 있어야 한다");
+        } else if (id == null && text != null) {
+            problems.add(where + ": " + textKey + " 만 있고 " + idKey + " 이(가) 없다");
+            text = null;
+        }
+        if (text != null && text.length() > textMax) {
+            problems.add(where + ": " + textKey + " 은(는) " + textMax + "자까지다");
+            text = null;
+        }
+        if (id != null && id.length() > 100) {
+            problems.add(where + ": " + idKey + " 이(가) 너무 길다");
+            id = null;
+        }
+        return new String[] {id, text};
+    }
+
+    private String requiredSection(Map<String, String> sections, String heading, String where) {
+        String value = blankToNull(sections.get(heading));
+        if (value == null) {
+            problems.add(where + ": \"## " + heading + "\" 칸이 없거나 비었다");
+        }
+        return value;
+    }
+
+    /** 반드시 있는 목록 칸. 비어 있는 [] 는 된다. 같은 값은 한 번만 남긴다. */
+    private List<String> stringList(Map<String, String> f, String key, String where) {
+        String value = required(f, key, where);
+        if (value == null) {
+            return null;
+        }
+        List<String> list = MarkdownDoc.list(value);
+        if (list == null) {
+            problems.add(where + ": " + key + " 은(는) [a, b] 모양이다 (" + value + ")");
+            return null;
+        }
+        return list.stream().distinct().toList();
+    }
+
+    private List<String> optionalList(Map<String, String> f, String key, String where) {
+        if (blankToNull(f.get(key)) == null) {
+            return List.of();
+        }
+        List<String> list = stringList(f, key, where);
+        return list == null ? List.of() : list;
+    }
+
+    private <E extends Enum<E>> List<E> enumList(Map<String, String> f, String key, Function<String, E> valueOf,
+            String where) {
+        List<String> names = stringList(f, key, where);
+        if (names == null) {
+            return null;
+        }
+        List<E> result = new ArrayList<>();
+        for (String name : names) {
+            try {
+                result.add(valueOf.apply(name));
+            } catch (IllegalArgumentException e) {
+                problems.add(where + ": " + key + " 에 없는 값이다 (" + name + ")");
+            }
+        }
+        return result;
     }
 
     // ---- 팀 ----
