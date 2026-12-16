@@ -17,19 +17,23 @@ flowchart LR
     end
 
     subgraph ec2["AWS EC2 1대 (docker compose)"]
-        nginx["nginx<br/>React 정적 파일<br/>HTTPS, /api 프록시"]
+        caddy["Caddy<br/>HTTPS (Let's Encrypt)"]
+        nginx["nginx<br/>React 정적 파일·문서 그림<br/>/api 프록시"]
         app["Spring Boot<br/>시작할 때 content/ 적재"]
         db[("PostgreSQL<br/>(pgvector 이미지)")]
     end
 
-    ext["외부 링크<br/>네이버 검색, 카카오맵, 구단 유튜브, KBO"]
+    ext["외부 링크<br/>네이버 검색, 카카오맵, 유튜브(검색·영상), KBO"]
+    ytimg["유튜브 썸네일 이미지<br/>(문서 상세 영상 칸)"]
     kakao["카카오맵 JavaScript API<br/>(팀 상세 구장 지도)"]
 
-    user -->|"HTTPS"| nginx
+    user -->|"HTTPS"| caddy
+    caddy --> nginx
     nginx -->|"/api"| app
     app --> db
     user -.->|"새 탭"| ext
     user -.->|"지도 SDK·타일"| kakao
+    user -.->|"이미지"| ytimg
 
     repo -->|"PR, push"| actions
     actions -->|"main만: 이미지 빌드"| ghcr
@@ -46,6 +50,7 @@ flowchart LR
 | PostgreSQL | 콘텐츠 표 (erd.md) | MVP에는 사용자 데이터가 없다. 그래도 컨테이너를 다시 만들 때 사라지지 않게 볼륨에 둔다 |
 | GitHub Actions | develop: 빌드·테스트만. main: 빌드·테스트 → 이미지 빌드·올리기. 배포는 서버가 5분마다 새 이미지를 가져가 반영한다(`deploy/update.sh`, cron) | D-021, D-031, D-082 |
 | GHCR | Docker 이미지 저장소 | 아래 "정할 것" |
+| 유튜브 썸네일 | 문서 상세의 장면·밈 영상 칸에 썸네일(`i.ytimg.com`)을 보이고, 누르면 유튜브 새 탭으로 간다. 브라우저가 바로 부른다 (D-107, D-108) | 영상 ID는 문서 머리말에 있다. 플레이어를 끼워 넣지 않는다 |
 | 카카오맵 JavaScript API | 팀 상세 홈구장 칸의 지도. 브라우저가 바로 부른다 (D-095) | 키는 빌드 때 `VITE_KAKAO_MAP_KEY`로 넣는다(로컬 `frontend/.env.local`, 배포는 GitHub Secrets `KAKAO_MAP_KEY`, D-103). 키가 없으면 지도 없이 링크만 남는다. 쓰는 주소(도메인)를 카카오 개발자 콘솔에 등록해야 한다 |
 
 ## 콘텐츠가 서비스에 나가는 길
@@ -72,6 +77,6 @@ content/ 고침 → PR → CI (CSV 형식·교차 검증 테스트) → 사람 �
 
 | 항목 | 추천 | 이유 | 정하는 때 |
 | --- | --- | --- | --- |
-| 이미지 저장소 | GHCR | GitHub Actions와 붙어 있고 따로 AWS 비용이 들지 않는다. ECR은 AWS 크레딧을 쓴다 | 이번 검토 |
+| ~~이미지 저장소~~ → GHCR로 정했다 (`.github/workflows/images.yml`) | GHCR | GitHub Actions와 붙어 있고 따로 AWS 비용이 들지 않는다. ECR은 AWS 크레딧을 쓴다 | 이번 검토 |
 | EC2 인스턴스 타입 | 메모리 2GB 이상 | Spring Boot와 PostgreSQL을 한 대에 올리면 1GB로는 빠듯하다 | AWS 플랜 확인 후 (principles 1.3) |
-| 도메인·HTTPS | 도메인 하나 + Let's Encrypt (nginx) | 무료 인증서. 도메인 구입 여부는 내가 정한다 | 첫 배포(3주차) 전 |
+| ~~도메인·HTTPS~~ → Caddy가 Let's Encrypt 인증서를 받는다 (D-103, 위 표) | 도메인 하나 + Let's Encrypt (nginx) | 무료 인증서. 도메인 구입 여부는 내가 정한다 | 첫 배포(3주차) 전 |
