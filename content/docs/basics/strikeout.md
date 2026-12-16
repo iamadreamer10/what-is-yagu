@@ -5,6 +5,7 @@ kind: BASICS
 who: [PITCHER, BATTER]
 emotions: [CHEER, SIGH]
 related: [strike-ball, foul, uncaught-third-strike]
+stat_links: [so]
 display_order: 3
 scene_video_id: p55O9v1xKRI
 scene_video_title: "[한화 vs 두산] \"ERA · 탈삼진 1위\" 두산 곽빈의 압도적인 10K 무실점 피칭 모멘트 | 8.11 | 크보모멘트 | KBO 야구 하이라이트"
