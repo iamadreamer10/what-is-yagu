@@ -1,12 +1,13 @@
 # ERD (전체 엔티티와 관계)
 
 > 상태: 승인 (나, 2026-12-01, 2주차 2-2). 전체 수준이다. 필드·요청/응답 상세는 기능 상세 설계 때 채운다.
-> 지금 상태 문서다. ERD 그림은 이 파일에만 둔다 (D-026). 그림에는 키(PK·FK·자연 키)와 관계를 가르는 칸만 적고, 나머지 필드는 기능 명세(`specs/<번호>-F1-…/spec.md` 5번)에 적는다.
+> 지금 상태 문서다. ERD 그림은 이 파일에만 둔다 (D-026). 그림에는 키(PK·FK·자연 키)와 관계를 가르는 칸만 적고, 나머지 필드는 기능 명세(`specs/<번호>-F1-…/spec.md` 5번)에 적는다. 다만 DOCUMENT는 머리말 칸이 많아 코드(`domain/Document.java`)의 칸을 모두 적는다 (#73).
 > 근거: `features.md` (승인 2026-12-01), D-058~D-068, D-086, D-087
 
 ## 한눈에 보기
 
 - MVP는 F1(야구 정보) 12개, F2(응원팀) 3개 엔티티다. F3(상황 검색)은 확장판이라 아래에 따로 둔다.
+- F1 12개는 코드(`backend/.../domain/`)에 있다. DOCUMENT_TAG는 따로 된 엔티티가 아니라 DOCUMENT에 딸린 표(`document_tag`)다. F2의 QUIZ 표 3개는 아직 코드가 없다.
 - **MVP의 모든 표는 콘텐츠 표다.** 앱이 시작할 때 `content/`를 읽어 통째로 바꾼다 (D-068). 사용자가 쓰는 데이터는 없다 (로그인 없음).
 - 그래서 API·화면은 자연 키(팀 `code`, 문서 `slug`)로 가리킨다. 내부 `id`는 다시 넣을 때마다 바뀔 수 있다.
 - 시즌마다 바뀌는 기록에는 `season`과 `as_of`(기준 날짜)를 둔다. 지금은 2026 최종 기록 한 벌이지만, 시즌 중 매일 넣는 방식(확장판)으로 바꿔도 구조가 그대로다 (spec 6번).
@@ -51,7 +52,7 @@ erDiagram
         bigint team_id FK
         int season
         date as_of
-        string category "타율, 홈런 …"
+        string stat "AVG, HR … (StatCategory)"
     }
     TEAM_STANDING {
         bigint id PK
@@ -88,8 +89,21 @@ erDiagram
     }
     DOCUMENT {
         bigint id PK
-        string slug UK
+        string slug UK "파일 이름"
         string kind "BASICS, LEAGUE, STAT_MORE"
+        string title
+        text definition "본문 정의"
+        text explanation "본문 풀이"
+        text meme "본문 밈, 없으면 숨김"
+        string meme_video_id "밈 영상 (D-107)"
+        string meme_video_title
+        string scene_video_id "장면 영상 (D-108)"
+        string scene_video_title
+        string diagram "content/images/ 그림 (D-115)"
+        string diagram_alt "그림 대체 글"
+        text[] related_slugs "관련 문서 slug"
+        text[] stat_links "기록 읽는 법 부문 코드 (D-116)"
+        int display_order
     }
     DOCUMENT_TAG {
         bigint document_id FK
