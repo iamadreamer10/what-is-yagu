@@ -43,14 +43,15 @@ export default function BasicsPage() {
       {state.kind === 'loading' && <Skeleton />}
       {state.kind === 'notFound' && <Message title="찾을 수 없어요" />}
       {state.kind === 'error' && <Message title="잠시 뒤에 다시 시도해 주세요" onRetry={() => setAttempt((n) => n + 1)} />}
-      {state.kind === 'ok' && <DocList docs={state.data} />}
+      {state.kind === 'ok' && <DocList docs={state.data} emptyText="이 꼬리표의 문서는 아직 없어요" />}
     </div>
   )
 }
 
-function DocList({ docs }: { docs: DocSummary[] }) {
+/** 문서 줄 목록. 야구 기본과 리그 운영 목록이 같이 쓴다 (D-123). 순서는 서버가 준 대로(display_order). */
+export function DocList({ docs, emptyText }: { docs: DocSummary[]; emptyText: string }) {
   if (docs.length === 0) {
-    return <p className="py-10 text-center text-sm text-ink-soft">이 꼬리표의 문서는 아직 없어요</p>
+    return <p className="py-10 text-center text-sm text-ink-soft">{emptyText}</p>
   }
   // 한 줄 = 제목과 화살표. 소제목·오른쪽 작은 글자는 두지 않는다 (D-083)
   return (
@@ -69,7 +70,7 @@ function DocList({ docs }: { docs: DocSummary[] }) {
   )
 }
 
-function Skeleton() {
+export function Skeleton() {
   return (
     <div role="status" aria-label="불러오는 중" className="space-y-px overflow-hidden rounded-xl border border-line">
       {[0, 1, 2, 3, 4].map((i) => (
