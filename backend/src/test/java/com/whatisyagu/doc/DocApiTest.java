@@ -53,9 +53,19 @@ class DocApiTest {
 
     @Test
     void AC_F1_13_맞는_문서가_없으면_빈_목록이다() throws Exception {
-        mvc.perform(get("/api/docs").param("kind", "LEAGUE"))
+        // 리그 운영 문서가 생겨서(#60) 아직 문서가 없는 STAT_MORE 로 빈 목록을 확인한다
+        mvc.perform(get("/api/docs").param("kind", "STAT_MORE"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.docs", empty()));
+    }
+
+    @Test
+    void AC_F1_13_리그_운영_문서는_LEAGUE로_거른다() throws Exception {
+        mvc.perform(get("/api/docs").param("kind", "LEAGUE"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.docs[*].slug", org.hamcrest.Matchers.contains(
+                        "teams", "regular-season", "standings-rules", "postseason", "schedule")))
+                .andExpect(jsonPath("$.docs[*].kind", org.hamcrest.Matchers.everyItem(org.hamcrest.Matchers.is("LEAGUE"))));
     }
 
     @Test
