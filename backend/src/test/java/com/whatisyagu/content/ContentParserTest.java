@@ -84,7 +84,7 @@ class ContentParserTest {
     @Test
     void AC_F1_20_설명_부문의_설명이_빠지면_잡는다() throws IOException {
         copyContent();
-        replaceInFile("stat-guides/stat_notes.csv", "삼진,2026,타자를 스트라이크 세 개로 잡은 수.,\n", "");
+        replaceInFile("stat-guides/stat_notes.csv", "삼진,2026,타자를 스트라이크 세 개로 잡은 수.,strikeout\n", "");
         assertThatThrownBy(() -> ContentParser.parse(dir))
                 .isInstanceOf(ContentFormatException.class)
                 .hasMessageContaining("삼진 설명이 없다");
