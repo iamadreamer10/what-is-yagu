@@ -56,7 +56,7 @@
 
 | API | 하는 일 |
 | --- | --- |
-| `GET /api/health` | 서버와 DB가 살아 있는지. 배포 뒤 확인과 CI에서 쓴다. 컨트롤러가 아니라 Spring Actuator의 health를 이 주소로 연다 (`application.properties`) |
+| `GET /api/health` | 서버와 DB가 살아 있는지 사람이 확인할 때 쓴다. 지금은 배포 뒤에 자동으로 부르지 않는다 (D-082). 컨트롤러가 아니라 Spring Actuator의 health를 이 주소로 연다 (`application.properties`) |
 
 ## F3 상황 검색 (확장판, D-057)
 

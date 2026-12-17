@@ -44,7 +44,7 @@ erDiagram
     PLAYER {
         bigint id PK
         bigint team_id FK
-        boolean is_foreign
+        boolean is_foreign "나중에 (D-081). 코드에는 아직 없다"
     }
     PLAYER_STAT {
         bigint id PK

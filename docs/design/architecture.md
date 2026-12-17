@@ -20,7 +20,7 @@ flowchart LR
         caddy["Caddy<br/>HTTPS (Let's Encrypt)"]
         nginx["nginx<br/>React 정적 파일·문서 그림<br/>/api 프록시"]
         app["Spring Boot<br/>시작할 때 content/ 적재"]
-        db[("PostgreSQL<br/>(pgvector 이미지)")]
+        db[("PostgreSQL 17<br/>(pgvector는 F3 때)")]
     end
 
     ext["외부 링크<br/>네이버 검색, 카카오맵, 유튜브(검색·영상), KBO"]
@@ -66,7 +66,6 @@ content/ 고침 → PR → CI (CSV 형식·교차 검증 테스트) → 사람 �
 ## 운영
 
 - 로그: 컨테이너 로그(docker)에 남긴다. 에러 응답의 `traceId`를 로그에도 같이 찍어, 트러블슈팅 때 이 값으로 찾는다 (principles 3.8). 따로 로그 수집 서버는 두지 않는다 (서버·도구 개수를 늘리지 않는다, D-017).
-- 확인: 배포 뒤 Actions가 `GET /api/health`를 불러 살아 있는지 본다.
 - 비밀값(DB 비밀번호)은 EC2의 `.env`에만 둔다. 레포에 넣지 않는다.
 
 ## 확장판에서 바뀌는 곳
