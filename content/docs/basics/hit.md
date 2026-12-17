@@ -5,6 +5,7 @@ kind: BASICS
 who: [BATTER]
 emotions: [CHEER]
 related: [batted-ball-out, ground-fly-liner, error]
+stat_links: [avg, hr]
 display_order: 10
 scene_video_id: oFFyDOoPpbc
 scene_video_title: "[NC vs KIA] 안타-2루타-3루타-홈런!!! KIA 김도영의 사이클링 히트! | 7.23 | KBO 모먼트 | 야구 하이라이트"

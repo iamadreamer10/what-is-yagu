@@ -5,6 +5,7 @@ kind: BASICS
 who: [RUNNER, PITCHER, FIELDER]
 emotions: [TENSE, CHEER]
 related: [pickoff, force-out-tag-out, pitch-clock]
+stat_links: [sb]
 display_order: 16
 scene_video_id: JRxD5C-QT1Q
 scene_video_title: 엄청난 탄력 자랑ㄷㄷ 김도영 슬라이딩 도루

@@ -64,12 +64,6 @@ function Table({ data }: { data: Standings }) {
       >
         {more ? '접기 −' : '더 보기 +'}
       </button>
-      <p className="mt-4 text-sm text-ink-soft">
-        1위가 꼭 우승팀은 아니에요 →{' '}
-        <Link to="/league" className="font-semibold text-primary">
-          가을야구 알아보기
-        </Link>
-      </p>
     </section>
   )
 }

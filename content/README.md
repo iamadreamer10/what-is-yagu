@@ -12,13 +12,32 @@ content/
 ├─ stat-guides/      기록 기준표 (csv)
 ├─ docs/basics/      야구 기본 문서 (md + 머리말)
 ├─ docs/league/      리그 운영 문서 (md + 머리말)
-└─ sources/          DB에 넣지 않는 원자료 (올스타 팬 투표 등)
+├─ images/           문서에 넣는 직접 그린 그림 (svg). 앱이 아니라 nginx가 /images/ 로 내보낸다 (D-115, D-118)
+└─ sources/          DB에 넣지 않는 원자료 (올스타 팬 투표, 대표 선수 검수 메모)
 ```
 
 - 표는 CSV(UTF-8, 첫 줄은 칸 이름)로 둔다.
-- 문서는 Markdown이고, 맨 위 머리말(front matter)에 slug, 제목, "누가"·"감정" 꼬리표, 관련 문서를 적는다. 본문은 정의, 풀이, 밈 순서다. 장면 영상·밈 영상은 머리말에 영상 ID와 제목으로 적는다 (D-107, D-108, D-113).
+- 문서는 Markdown이고, 맨 위 머리말(front matter)에 아래 "문서 머리말 칸"을 적는다. 본문은 `## 정의`, `## 풀이`, `## 밈` 순서다. 밈은 없어도 된다.
 - 화면과 API는 자연 키(팀 짧은 이름, 문서 slug)로 가리킨다. 통째로 바꿔도 링크가 깨지지 않는다.
 - 아직 없는 폴더는 처음 파일을 넣을 때 만든다.
+
+### 문서 머리말 칸
+
+적재할 때 아래 칸만 받는다. 모르는 칸이 있으면 적재가 멈춘다 (`backend/.../content/ContentParser.java`의 `FRONT_KEYS`).
+
+| 칸 | 필수 | 설명 |
+| --- | --- | --- |
+| `slug` | 예 | 자연 키. 파일 이름과 같다. 문서 전체에서 겹치면 안 된다 |
+| `title` | 예 | 제목 |
+| `kind` | 예 | `BASICS` 또는 `LEAGUE`. 들어 있는 폴더(`docs/basics/`, `docs/league/`)와 같아야 한다 |
+| `who` | 예 | "누가" 꼬리표 목록: `PITCHER`, `BATTER`, `RUNNER`, `FIELDER`, `UMPIRE_BENCH`, `STANDS` |
+| `emotions` | 예 | "감정" 꼬리표 목록: `CHEER`(환호), `SIGH`(한숨), `TENSE`(긴장), `BUZZ`(웅성) |
+| `related` | 예 | 관련 문서 slug 목록. 없으면 `[]`. 있는 문서여야 하고 자기 자신은 안 된다 (AC-F1-15) |
+| `display_order` | 예 | 목록 순서. 같은 종류 안에서 겹치면 안 된다 |
+| `meme_video_id`, `meme_video_title` | 아니오 | 밈 유튜브 영상 ID와 제목. 둘 다 있거나 둘 다 없다. 본문에 밈이 없으면 둘 수 없다 (D-107) |
+| `scene_video_id`, `scene_video_title` | 아니오 | 실제 경기 장면 유튜브 영상 ID와 제목. 둘 다 있거나 둘 다 없다 (D-108) |
+| `diagram`, `diagram_alt` | 아니오 | `images/` 안의 그림 파일 이름(영문 소문자·숫자·`-`, `.svg`)과 그림을 글로 옮긴 한 줄. 둘 다 있거나 둘 다 없고, 파일이 있어야 한다 (D-115) |
+| `stat_links` | 아니오 | 기록 읽는 법의 부문 코드 목록(`avg`, `hr`, `era` …, TOP 5의 15개 부문). 그 부문 카드로 잇는다 (D-116) |
 
 ## 파일
 
@@ -30,12 +49,18 @@ content/
 | `records/2026/season.csv` | 시즌 기준 날짜(`as_of`). 2026은 정규시즌 마지막 날 | 2026-10-12 (정규시즌 마지막 날, 한국시리즈는 11-08 종료. 나, 2026-12-04) |
 | `teams/teams.csv` | 10개 구단 기본 정보 (code, 정식 이름, 연고지, 홈구장, 대표 색, 공식 사이트) | AI 초안, 나 확인 (LG·두산은 2027 시즌부터 임시 구장) |
 | `teams/korean_series_winners.csv` | 1982~2026 한국시리즈 우승팀 (그때 이름, 지금 구단) | AI 초안, 나 확인 |
-| `teams/featured_players.csv` | 팀마다 대표 선수 3명 (season, team, player, position_group, fact, source). 적은 순서가 화면 순서 (D-087) | 나 고름, AI 확인 (2026-12-07). 아직 적재하지 않음 |
-| `teams/team_notes.csv` | 팀 특이사항 (season, team, note, source) (D-087) | AI 초안, 나 지정 (2026-12-07). 아직 적재하지 않음 |
+| `teams/featured_players.csv` | 팀마다 대표 선수 3명 (season, team, player, position_group, fact, source). 적은 순서가 화면 순서 (D-087) | 나 고름, AI 확인 (2026-12-07). 적재함 |
+| `teams/team_notes.csv` | 팀 특이사항 (season, team, note, source) (D-087) | AI 초안, 나 지정 (2026-12-07). 적재함 |
+| `teams/stadiums.csv` | 구장 사실 (name, opened_year, capacity, roof, source, lat, lng). 이름은 `teams.csv`의 home_stadium과 같아야 한다 (D-093, D-095) | 9개 구장 모두 좌표 있음 (2026-12-08) |
+| `teams/cheer_songs.csv` | 팀 대표 응원가 (team, title, source). 영상 주소는 두지 않고 유튜브 검색 링크를 만든다 (D-092) | 10개 팀 모두 씀, 출처는 5개 팀만 (2026-12-08) |
 | `teams/transfers.csv` | 기록을 낸 뒤 팀을 옮긴 선수 (player, from_team, to_team, source). 팀 상세의 TOP 5 선수에 반영 (D-088) | 나 지정 (2026-12-07). 다른 TOP 5 선수의 이동은 아직 확인 전 |
 | `stat-guides/stat_guides.csv` | 기록 기준표, 등급 부문 4개(타율·홈런·도루·평균자책점) (category, basis_season, better, min_value, max_value, grade, label, explanation, term_slugs). 구간 시작 포함, 끝 미포함 (D-048, D-098) | 4개 부문 구간·한 줄까지 씀, 풀이는 비워 둠 (2026-12-08, D-100). 구간·한 줄·풀이는 내가 쓴다. 쓰는 법은 `docs/specs/005-4주차-개발/stat-guide-worksheet.md` |
-| `stat-guides/stat_notes.csv` | 나머지 TOP 5 부문 11개의 "어떻게 쌓이나" 설명 (category, basis_season, note, term_slugs) (D-098) | 11개 부문과 평균자책점 설명 씀 (2026-12-08) |
+| `stat-guides/stat_notes.csv` | 나머지 TOP 5 부문 11개의 "어떻게 쌓이나" 설명 (category, basis_season, note, term_slugs) (D-098) | 11개 부문과 타율·평균자책점 설명 씀 (2026-12-08) |
 | `sources/allstar_fan_votes.csv` | 2024~2026 올스타전 팬 투표 후보 전체 득표 (year, league, position, player, team, fan_votes, player_votes, total_score). 대표 선수 사실 한 줄의 출처로만 쓴다 (D-087) | 내가 준 이미지를 AI가 옮김. 2024 서호철 총점은 계산값 |
+| `sources/featured_candidates_review.md` | 대표 선수 고르는 기준과 후보 검수 메모. 적재하지 않는다 | 2026-12-07 초안 |
+| `docs/basics/*.md` | 야구 기본 문서 28개 (D-070, D-112, D-114) | AI 초안, 나 검토 (2026-12-13, #57). `rainout`·`video-review`에 확인 필요 주석이 남아 있다 |
+| `docs/league/*.md` | 리그 운영 문서 5개 (`teams`, `regular-season`, `postseason`, `standings-rules`, `schedule`) | AI 초안, 나 확인 (2026-12-16, #60) |
+| `images/positions.svg` | 수비 위치 그림. 야구 기본 문서 1개가 쓴다 (D-115) | 2026-12-13 (#57) |
 
 - 같은 순위(동률)는 화면 그대로 같은 숫자로 두었다 (타점 4위 2명, 득점 5위 2명, 승 1위 2명·5위 3명, 홀드 3위 3명, WHIP 2위 2명). 그래서 부문에 따라 5명보다 많다.
 - 이닝은 화면 표기 그대로 "172 2/3"처럼 적었다 (1/3 = 아웃 1개).

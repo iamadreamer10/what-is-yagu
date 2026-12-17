@@ -111,13 +111,21 @@ describe('팀 순위 화면 (F1, L1)', () => {
     expect(screen.queryByText('팀 타율')).not.toBeInTheDocument()
   })
 
-  it('실시간은 KBO 링크가 새 탭으로, 아래에 가을야구 안내가 리그 운영으로 이어진다', async () => {
+  it('실시간은 KBO 링크가 새 탭으로 열린다', async () => {
     vi.stubGlobal('fetch', vi.fn(() => respond(200, standings())))
     renderStandings()
     const kbo = await screen.findByRole('link', { name: /실시간은 KBO/ })
     expect(kbo).toHaveAttribute('target', '_blank')
     expect(kbo).toHaveAttribute('rel', expect.stringContaining('noopener'))
-    expect(screen.getByRole('link', { name: '가을야구 알아보기' })).toHaveAttribute('href', '/league')
+  })
+
+  it('#71-AC2 순위표 화면에는 리그 운영으로 가는 링크가 아래 탭 말고는 없다', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => respond(200, standings())))
+    renderStandings()
+    await screen.findByRole('link', { name: /실시간은 KBO/ })
+    expect(screen.queryByRole('link', { name: '가을야구 알아보기' })).not.toBeInTheDocument()
+    const toLeague = screen.getAllByRole('link').filter((a) => a.getAttribute('href') === '/league')
+    expect(toLeague.map((a) => a.textContent)).toEqual(['리그 운영'])
   })
 
   it('AC-F1-16 서버가 실패하면 안내와 다시 시도가 나오고, 누르면 다시 불러온다', async () => {

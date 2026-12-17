@@ -84,7 +84,7 @@ class ContentParserTest {
     @Test
     void AC_F1_20_설명_부문의_설명이_빠지면_잡는다() throws IOException {
         copyContent();
-        replaceInFile("stat-guides/stat_notes.csv", "삼진,2026,타자를 스트라이크 세 개로 잡은 수.,\n", "");
+        replaceInFile("stat-guides/stat_notes.csv", "삼진,2026,타자를 스트라이크 세 개로 잡은 수.,strikeout\n", "");
         assertThatThrownBy(() -> ContentParser.parse(dir))
                 .isInstanceOf(ContentFormatException.class)
                 .hasMessageContaining("삼진 설명이 없다");
@@ -237,7 +237,11 @@ class ContentParserTest {
     @Test
     void AC_F1_20_진짜_문서는_검사를_통과하고_칸을_나눠_읽는다() {
         ContentSet set = ContentParser.parse(REAL_CONTENT);
-        assertThat(set.docs()).hasSize(28);
+        assertThat(set.docs()).hasSize(33);
+        // 리그 운영 문서는 league 폴더에서 LEAGUE 종류로 읽는다 (#60)
+        assertThat(set.docs()).filteredOn(d -> d.kind() == com.whatisyagu.domain.DocKind.LEAGUE)
+                .extracting(ContentSet.DocRow::slug)
+                .containsExactlyInAnyOrder("teams", "regular-season", "standings-rules", "postseason", "schedule");
         ContentSet.DocRow strikeBall = doc(set, "strike-ball");
         assertThat(strikeBall.title()).isEqualTo("스트라이크와 볼");
         assertThat(strikeBall.definition()).startsWith("투수의 공이 **스트라이크 존**");
