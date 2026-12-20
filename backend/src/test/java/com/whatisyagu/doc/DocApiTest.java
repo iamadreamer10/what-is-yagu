@@ -33,7 +33,7 @@ class DocApiTest {
     void AC_F1_13_야구_기본_목록은_목록_순서대로_본문_없이_나온다() throws Exception {
         mvc.perform(get("/api/docs").param("kind", "BASICS"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.docs", hasSize(28)))
+                .andExpect(jsonPath("$.docs", hasSize(29)))
                 .andExpect(jsonPath("$.docs[0].slug").value("strike-ball"))
                 .andExpect(jsonPath("$.docs[0].title").value("스트라이크와 볼"))
                 .andExpect(jsonPath("$.docs[0].kind").value("BASICS"))
@@ -113,7 +113,7 @@ class DocApiTest {
     @Test
     void AC_F1_15_관련_문서는_머리말_순서대로_제목과_함께_나온다() throws Exception {
         mvc.perform(get("/api/docs/double-play"))
-                .andExpect(jsonPath("$.related[*].slug", contains("force-out-tag-out", "ground-fly-liner", "batted-ball-out")))
+                .andExpect(jsonPath("$.related[*].slug", contains("force-out-tag-out", "ground-fly-liner", "batted-ball-out", "positions")))
                 .andExpect(jsonPath("$.related[0].title").isNotEmpty());
     }
 

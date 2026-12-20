@@ -237,7 +237,7 @@ class ContentParserTest {
     @Test
     void AC_F1_20_진짜_문서는_검사를_통과하고_칸을_나눠_읽는다() {
         ContentSet set = ContentParser.parse(REAL_CONTENT);
-        assertThat(set.docs()).hasSize(33);
+        assertThat(set.docs()).hasSize(34);
         // 리그 운영 문서는 league 폴더에서 LEAGUE 종류로 읽는다 (#60)
         assertThat(set.docs()).filteredOn(d -> d.kind() == com.whatisyagu.domain.DocKind.LEAGUE)
                 .extracting(ContentSet.DocRow::slug)
