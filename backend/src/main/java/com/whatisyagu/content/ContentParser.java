@@ -264,8 +264,8 @@ final class ContentParser {
     private static final Pattern VIDEO_ID = Pattern.compile("[A-Za-z0-9_-]{11}");
     private static final Pattern DIAGRAM_FILE = Pattern.compile("[a-z0-9-]+\\.svg");
     private static final Set<String> FRONT_KEYS = Set.of("slug", "title", "kind", "who", "emotions", "related",
-            "display_order", "meme_video_id", "meme_video_title", "scene_video_id", "scene_video_title", "diagram",
-            "diagram_alt", "stat_links");
+            "display_order", "meme_video_id", "meme_video_title", "meme_video_vertical", "scene_video_id",
+            "scene_video_title", "scene_video_vertical", "diagram", "diagram_alt", "stat_links");
     private static final List<String> SECTIONS = List.of("정의", "풀이", "밈");
 
     /** content/docs/<종류>/*.md. 아직 없는 종류 폴더는 문서가 없는 것이다. */
@@ -337,6 +337,8 @@ final class ContentParser {
                 problems.add(where + ": 유튜브 영상 ID는 11자다 (" + video[0] + ")");
             }
         }
+        boolean memeVertical = vertical(f, "meme_video_vertical", "meme_video_id", where);
+        boolean sceneVertical = vertical(f, "scene_video_vertical", "scene_video_id", where);
         String[] diagram = pair(f, "diagram", "diagram_alt", 200, where);
         if (diagram[0] != null) {
             if (!DIAGRAM_FILE.matcher(diagram[0]).matches()) {
@@ -366,7 +368,7 @@ final class ContentParser {
             return null;
         }
         return new DocRow(slug, kind, title, definition, explanation, meme, memeVideo[0], memeVideo[1],
-                sceneVideo[0], sceneVideo[1], diagram[0], diagram[1], who, emotions, related, statLinks, order);
+                memeVertical, sceneVideo[0], sceneVideo[1], sceneVertical, diagram[0], diagram[1], who, emotions, related, statLinks, order);
     }
 
     /** slug 가 겹치지 않는지, 같은 종류 안에서 display_order 가 겹치지 않는지, related 가 있는 문서인지 (AC-F1-15, 20). */
@@ -412,6 +414,21 @@ final class ContentParser {
             id = null;
         }
         return new String[] {id, text};
+    }
+
+    /** 세로 영상(쇼츠) 표시. 없으면 가로다. 영상이 있을 때만 둔다 (D-127). */
+    private boolean vertical(Map<String, String> f, String key, String idKey, String where) {
+        String value = blankToNull(f.get(key));
+        if (value == null) {
+            return false;
+        }
+        if (blankToNull(f.get(idKey)) == null) {
+            problems.add(where + ": " + key + " 만 있고 " + idKey + " 이(가) 없다");
+        }
+        if (!value.equals("true") && !value.equals("false")) {
+            problems.add(where + ": " + key + " 은(는) true 나 false 다 (" + value + ")");
+        }
+        return value.equals("true");
     }
 
     private String requiredSection(Map<String, String> sections, String heading, String where) {

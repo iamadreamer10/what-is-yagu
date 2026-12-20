@@ -495,18 +495,20 @@ components:
           type: object
           nullable: true
           description: 밈 유튜브 영상 (D-107). meme이 있을 때만 올 수 있다. 썸네일·링크 주소는 화면이 videoId로 만든다
-          required: [videoId, title]
+          required: [videoId, title, vertical]
           properties:
             videoId: { type: string, example: aBcDeFgHiJk }
             title: { type: string }
+            vertical: { type: boolean, description: 세로 영상(쇼츠) (D-127) }
         sceneVideo:
           type: object
           nullable: true
           description: 실제 경기 장면 유튜브 영상 (D-108, D-111). 채널은 묻지 않는다. 썸네일·링크 주소는 화면이 videoId로 만든다
-          required: [videoId, title]
+          required: [videoId, title, vertical]
           properties:
             videoId: { type: string, example: aBcDeFgHiJk }
             title: { type: string }
+            vertical: { type: boolean, description: 세로 영상(쇼츠) (D-127) }
         diagram:
           type: object
           nullable: true

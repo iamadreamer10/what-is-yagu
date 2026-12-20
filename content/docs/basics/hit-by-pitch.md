@@ -8,6 +8,7 @@ related: [walk, strike-ball]
 display_order: 4
 scene_video_id: _juxh9DyL2k
 scene_video_title: KBO판 느와르
+scene_video_vertical: true
 ---
 
 ## 정의

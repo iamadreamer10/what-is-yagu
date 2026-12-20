@@ -77,8 +77,8 @@ record ContentSet(
      * related 는 모두 있는 slug 이다 (AC-F1-15, 20).
      */
     record DocRow(String slug, DocKind kind, String title, String definition, String explanation, String meme,
-            String memeVideoId, String memeVideoTitle, String sceneVideoId, String sceneVideoTitle,
-            String diagram, String diagramAlt, List<Who> who, List<Emotion> emotions, List<String> related,
+            String memeVideoId, String memeVideoTitle, boolean memeVideoVertical,
+            String sceneVideoId, String sceneVideoTitle, boolean sceneVideoVertical, String diagram, String diagramAlt, List<Who> who, List<Emotion> emotions, List<String> related,
             List<StatCategory> statLinks, int displayOrder) {
     }
 }

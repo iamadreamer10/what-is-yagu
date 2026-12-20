@@ -10,7 +10,8 @@ record DocDetailResponse(String slug, String title, DocKind kind, String definit
         String meme, Video memeVideo, Video sceneVideo, Diagram diagram, List<Who> who, List<Emotion> emotions,
         List<Related> related, List<StatLink> statLinks) {
 
-    record Video(String videoId, String title) {
+    /** vertical 은 세로 영상(쇼츠). 화면이 칸 비율을 고른다 (D-127). */
+    record Video(String videoId, String title, boolean vertical) {
     }
 
     record Diagram(String url, String alt) {

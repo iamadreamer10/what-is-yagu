@@ -8,6 +8,7 @@ related: [walk, strikeout, foul, abs]
 display_order: 1
 meme_video_id: mJUuPic6N7k
 meme_video_title: 네모 안에 오는 것만 휘둘러!!!
+meme_video_vertical: true
 ---
 
 ## 정의
@@ -24,5 +25,3 @@ meme_video_title: 네모 안에 오는 것만 휘둘러!!!
 ## 밈
 
 "공을 네모 안에 넣어"
-
-<!-- 누가, 언제 쓰는 말인지 한 줄을 사람이 쓴다 (D-049). -->

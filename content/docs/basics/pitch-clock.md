@@ -8,6 +8,7 @@ related: [strike-ball, pickoff]
 display_order: 8
 scene_video_id: F-7BcocWM1o
 scene_video_title: 희귀한 피치클락 스탠딩 삼진 아웃, 또 그걸 귀신같이 집어내는 고영표
+scene_video_vertical: true
 ---
 
 ## 정의

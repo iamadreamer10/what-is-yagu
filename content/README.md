@@ -36,6 +36,7 @@ content/
 | `display_order` | 예 | 목록 순서. 같은 종류 안에서 겹치면 안 된다 |
 | `meme_video_id`, `meme_video_title` | 아니오 | 밈 유튜브 영상 ID와 제목. 둘 다 있거나 둘 다 없다. 본문에 밈이 없으면 둘 수 없다 (D-107) |
 | `scene_video_id`, `scene_video_title` | 아니오 | 실제 경기 장면 유튜브 영상 ID와 제목. 둘 다 있거나 둘 다 없다 (D-108) |
+| `meme_video_vertical`, `scene_video_vertical` | 아니오 | 세로 영상(쇼츠)이면 `true`. 안 적으면 가로다. 그 영상이 있을 때만 둔다 (D-127) |
 | `diagram`, `diagram_alt` | 아니오 | `images/` 안의 그림 파일 이름(영문 소문자·숫자·`-`, `.svg`)과 그림을 글로 옮긴 한 줄. 둘 다 있거나 둘 다 없고, 파일이 있어야 한다 (D-115) |
 | `stat_links` | 아니오 | 기록 읽는 법의 부문 코드 목록(`avg`, `hr`, `era` …, TOP 5의 15개 부문). 그 부문 카드로 잇는다 (D-116) |
 

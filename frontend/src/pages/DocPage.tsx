@@ -4,6 +4,7 @@ import {
   EMOTION_LABEL,
   fetchDoc,
   WHO_LABEL,
+  youtubeEmbed,
   youtubeThumb,
   youtubeUrl,
   type DocDetail,
@@ -123,32 +124,63 @@ function Doc({ doc }: { doc: DocDetail }) {
   )
 }
 
-/** 썸네일 + 제목 + ↗, 누르면 유튜브 새 탭. 썸네일을 못 불러오면 제목 링크만 남긴다 (D-107). */
+/**
+ * 썸네일을 누르면 그 자리에서 재생한다. 누르기 전에는 플레이어를 부르지 않는다 (D-127).
+ * 썸네일을 못 불러오면(영상이 지워짐 등) 제목과 유튜브 링크만 남긴다 (D-107).
+ */
 function VideoCard({ video }: { video: Video }) {
+  const [playing, setPlaying] = useState(false)
   const [broken, setBroken] = useState(false)
+  const ratio = video.vertical ? 'aspect-[9/16]' : 'aspect-video'
   return (
-    <a
-      href={youtubeUrl(video.videoId)}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="block overflow-hidden rounded-xl border border-line bg-card"
+    <div
+      className={`overflow-hidden rounded-xl border border-line bg-card ${video.vertical ? 'mx-auto max-w-[260px]' : ''}`}
     >
-      {!broken && (
-        <img
-          src={youtubeThumb(video.videoId)}
-          alt=""
-          loading="lazy"
-          onError={() => setBroken(true)}
-          className="aspect-video w-full object-cover"
+      {playing ? (
+        <iframe
+          src={youtubeEmbed(video.videoId)}
+          title={video.title}
+          allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+          allowFullScreen
+          referrerPolicy="strict-origin-when-cross-origin"
+          className={`block w-full ${ratio}`}
         />
+      ) : (
+        !broken && (
+          <button
+            type="button"
+            aria-label={`재생: ${video.title}`}
+            onClick={() => setPlaying(true)}
+            className={`relative block w-full cursor-pointer ${ratio}`}
+          >
+            <img
+              src={youtubeThumb(video.videoId)}
+              alt=""
+              loading="lazy"
+              onError={() => setBroken(true)}
+              className="h-full w-full object-cover"
+            />
+            <span aria-hidden="true" className="absolute inset-0 flex items-center justify-center">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-black/60 pl-1 text-2xl text-white">
+                ▶
+              </span>
+            </span>
+          </button>
+        )
       )}
-      <span className="flex items-start justify-between gap-2 px-3 py-2 text-sm font-semibold">
-        <span>{video.title}</span>
-        <span aria-label="새 탭" className="shrink-0 text-ink-soft">
-          ↗
-        </span>
-      </span>
-    </a>
+      <div className="px-3 py-2 text-sm">
+        <p className="font-semibold">{video.title}</p>
+        <a
+          href={youtubeUrl(video.videoId)}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={`유튜브에서 보기: ${video.title} (새 탭)`}
+          className="mt-1 inline-block py-1 text-xs text-ink-soft underline"
+        >
+          유튜브에서 보기 ↗
+        </a>
+      </div>
+    </div>
   )
 }
 

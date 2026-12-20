@@ -256,6 +256,17 @@ class ContentParserTest {
     }
 
     @Test
+    void AC_F1_20_세로_영상_표시는_영상이_있을_때만_true_false로_쓴다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/hit.md", "display_order: 10\n", "display_order: 10\nmeme_video_vertical: true\n");
+        replaceInFile("docs/basics/strike-ball.md", "meme_video_vertical: true", "meme_video_vertical: yes");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("hit.md: meme_video_vertical 만 있고 meme_video_id 이(가) 없다")
+                .hasMessageContaining("strike-ball.md: meme_video_vertical 은(는) true 나 false 다 (yes)");
+    }
+
+    @Test
     void AC_F1_15_AC_F1_20_관련_문서가_없는_slug면_잡는다() throws IOException {
         copyContent();
         replaceInFile("docs/basics/hit.md", "related: [batted-ball-out,", "related: [no-such-doc,");
