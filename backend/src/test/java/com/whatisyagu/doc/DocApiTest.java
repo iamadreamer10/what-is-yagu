@@ -113,7 +113,7 @@ class DocApiTest {
     @Test
     void AC_F1_15_관련_문서는_머리말_순서대로_제목과_함께_나온다() throws Exception {
         mvc.perform(get("/api/docs/double-play"))
-                .andExpect(jsonPath("$.related[*].slug", contains("force-out-tag-out", "ground-fly-liner", "batted-ball-out")))
+                .andExpect(jsonPath("$.related[*].slug", contains("force-out-tag-out", "ground-fly-liner", "batted-ball-out", "positions")))
                 .andExpect(jsonPath("$.related[0].title").isNotEmpty());
     }
 
