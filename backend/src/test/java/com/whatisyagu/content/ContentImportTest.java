@@ -44,7 +44,7 @@ class ContentImportTest {
 
     @Test
     void 시작할_때_문서와_꼬리표가_들어간다() {
-        assertThat(count("Document")).isEqualTo(33);
+        assertThat(count("Document")).isEqualTo(34);
         assertThat(scalar("select count(t) from Document d join d.tags t where d.slug = 'strike-ball'"))
                 .isEqualTo(4); // 누가 3 + 감정 1
     }
