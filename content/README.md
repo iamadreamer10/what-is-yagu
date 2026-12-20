@@ -60,7 +60,7 @@ content/
 | `sources/allstar_fan_votes.csv` | 2024~2026 올스타전 팬 투표 후보 전체 득표 (year, league, position, player, team, fan_votes, player_votes, total_score). 대표 선수 사실 한 줄의 출처로만 쓴다 (D-087) | 내가 준 이미지를 AI가 옮김. 2024 서호철 총점은 계산값 |
 | `sources/featured_candidates_review.md` | 대표 선수 고르는 기준과 후보 검수 메모. 적재하지 않는다 | 2026-12-07 초안 |
 | `docs/basics/*.md` | 야구 기본 문서 29개 (D-070, D-112, D-114, D-125) | AI 초안, 나 검토 (2026-12-13, #57). `batting-order`는 AI 초안, 나 검토 (2026-12-20, #82). `rainout`·`video-review`는 리그규정으로 확인 (2026-12-20, #61) |
-| `docs/league/*.md` | 리그 운영 문서 5개 (`teams`, `regular-season`, `postseason`, `standings-rules`, `schedule`) | AI 초안, 나 확인 (2026-12-16, #60) |
+| `docs/league/*.md` | 리그 운영 문서 5개 (`teams`, `regular-season`, `postseason`, `standings-rules`, `schedule`) | AI 초안, 나 확인 (2026-12-16, #60). 리그규정과 대조해 `schedule`·`standings-rules` 한 줄씩 고침 (2026-12-20) |
 | `images/positions.svg` | 수비 위치 그림. 야구 기본 문서 1개가 쓴다 (D-115) | 2026-12-13 (#57) |
 | `images/rainout.svg` | 우천 취소 갈래 흐름도. 야구 기본 문서 1개가 쓴다 (D-124) | 2026-12-17 (#79) |
 
