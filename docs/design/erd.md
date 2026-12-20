@@ -97,8 +97,10 @@ erDiagram
         text meme "본문 밈, 없으면 숨김"
         string meme_video_id "밈 영상 (D-107)"
         string meme_video_title
+        boolean meme_video_vertical "쇼츠 (D-127)"
         string scene_video_id "장면 영상 (D-108)"
         string scene_video_title
+        boolean scene_video_vertical "쇼츠 (D-127)"
         string diagram "content/images/ 그림 (D-115)"
         string diagram_alt "그림 대체 글"
         text[] related_slugs "관련 문서 slug"

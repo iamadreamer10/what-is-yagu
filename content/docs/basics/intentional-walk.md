@@ -8,6 +8,7 @@ related: [walk, force-out-tag-out, double-play]
 display_order: 21
 scene_video_id: ftGHLNL7hAY
 scene_video_title: 고의4점
+scene_video_vertical: true
 ---
 
 ## 정의

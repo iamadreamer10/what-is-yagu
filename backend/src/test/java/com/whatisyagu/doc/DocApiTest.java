@@ -88,6 +88,7 @@ class DocApiTest {
                 .andExpect(jsonPath("$.meme").value("\"공을 네모 안에 넣어\""))
                 .andExpect(jsonPath("$.memeVideo.videoId").value("mJUuPic6N7k"))
                 .andExpect(jsonPath("$.memeVideo.title").isNotEmpty())
+                .andExpect(jsonPath("$.memeVideo.vertical").value(true))
                 .andExpect(jsonPath("$.who", contains("PITCHER", "BATTER", "UMPIRE_BENCH")))
                 .andExpect(jsonPath("$.emotions", contains("TENSE")));
         mvc.perform(get("/api/docs/double-play"))
@@ -95,6 +96,7 @@ class DocApiTest {
                 .andExpect(jsonPath("$.memeVideo").value(nullValue()))
                 .andExpect(jsonPath("$.sceneVideo.videoId").value("41KA1anIpZA"))
                 .andExpect(jsonPath("$.sceneVideo.title").value("끝내기 병살타 모음"))
+                .andExpect(jsonPath("$.sceneVideo.vertical").value(false))
                 .andExpect(jsonPath("$.diagram").value(nullValue()))
                 .andExpect(jsonPath("$.statLinks", empty()));
     }

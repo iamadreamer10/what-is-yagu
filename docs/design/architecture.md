@@ -24,7 +24,7 @@ flowchart LR
     end
 
     ext["외부 링크<br/>네이버 검색, 카카오맵, 유튜브(검색·영상), KBO"]
-    ytimg["유튜브 썸네일 이미지<br/>(문서 상세 영상 칸)"]
+    ytimg["유튜브 썸네일·플레이어<br/>(문서 상세 영상 칸)"]
     kakao["카카오맵 JavaScript API<br/>(팀 상세 구장 지도)"]
 
     user -->|"HTTPS"| caddy
@@ -50,7 +50,7 @@ flowchart LR
 | PostgreSQL | 콘텐츠 표 (erd.md) | MVP에는 사용자 데이터가 없다. 그래도 컨테이너를 다시 만들 때 사라지지 않게 볼륨에 둔다 |
 | GitHub Actions | develop: 빌드·테스트만. main: 빌드·테스트 → 이미지 빌드·올리기. 배포는 서버가 5분마다 새 이미지를 가져가 반영한다(`deploy/update.sh`, cron) | D-021, D-031, D-082 |
 | GHCR | Docker 이미지 저장소 | 아래 "정할 것" |
-| 유튜브 썸네일 | 문서 상세의 장면·밈 영상 칸에 썸네일(`i.ytimg.com`)을 보이고, 누르면 유튜브 새 탭으로 간다. 브라우저가 바로 부른다 (D-107, D-108) | 영상 ID는 문서 머리말에 있다. 플레이어를 끼워 넣지 않는다 |
+| 유튜브 썸네일·플레이어 | 문서 상세의 장면·밈 영상 칸에 썸네일(`i.ytimg.com`)을 보이고, 누르면 그 자리에서 플레이어(`youtube-nocookie.com`)로 재생한다. 브라우저가 바로 부른다 (D-107, D-108, D-127) | 영상 ID는 문서 머리말에 있다. 누르기 전에는 플레이어를 부르지 않는다 |
 | 카카오맵 JavaScript API | 팀 상세 홈구장 칸의 지도. 브라우저가 바로 부른다 (D-095) | 키는 빌드 때 `VITE_KAKAO_MAP_KEY`로 넣는다(로컬 `frontend/.env.local`, 배포는 GitHub Secrets `KAKAO_MAP_KEY`, D-103). 키가 없으면 지도 없이 링크만 남는다. 쓰는 주소(도메인)를 카카오 개발자 콘솔에 등록해야 한다 |
 
 ## 콘텐츠가 서비스에 나가는 길

@@ -55,14 +55,14 @@ class DocService {
                 .toList();
         return new DocDetailResponse(d.getSlug(), d.getTitle(), d.getKind(), d.getDefinition(), d.getExplanation(),
                 d.getMeme(),
-                video(d.getMemeVideoId(), d.getMemeVideoTitle()),
-                video(d.getSceneVideoId(), d.getSceneVideoTitle()),
+                video(d.getMemeVideoId(), d.getMemeVideoTitle(), d.isMemeVideoVertical()),
+                video(d.getSceneVideoId(), d.getSceneVideoTitle(), d.isSceneVideoVertical()),
                 d.getDiagram() == null ? null : new DocDetailResponse.Diagram(IMAGE_PATH + d.getDiagram(), d.getDiagramAlt()),
                 d.getWho(), d.getEmotions(), related, statLinks);
     }
 
-    private static DocDetailResponse.Video video(String id, String title) {
-        return id == null ? null : new DocDetailResponse.Video(id, title);
+    private static DocDetailResponse.Video video(String id, String title, boolean vertical) {
+        return id == null ? null : new DocDetailResponse.Video(id, title, vertical);
     }
 
     private static List<String> list(String[] values) {
