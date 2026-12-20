@@ -43,12 +43,19 @@ public class Document {
     @Column(name = "meme_video_title", length = 100)
     private String memeVideoTitle;
 
+    /** 세로 영상(쇼츠). 이미 있는 줄에도 칸이 더해지도록 기본값을 둔다 (D-127). */
+    @Column(name = "meme_video_vertical", nullable = false, columnDefinition = "boolean default false")
+    private boolean memeVideoVertical;
+
     /** 실제 경기 장면 영상 (D-108). */
     @Column(name = "scene_video_id", length = 20)
     private String sceneVideoId;
 
     @Column(name = "scene_video_title", length = 150)
     private String sceneVideoTitle;
+
+    @Column(name = "scene_video_vertical", nullable = false, columnDefinition = "boolean default false")
+    private boolean sceneVideoVertical;
 
     /** content/images/ 의 그림 파일 이름 (D-115). */
     @Column(length = 100)
@@ -87,14 +94,16 @@ public class Document {
         this.tags = new ArrayList<>(tags);
     }
 
-    public void setMemeVideo(String videoId, String title) {
+    public void setMemeVideo(String videoId, String title, boolean vertical) {
         this.memeVideoId = videoId;
         this.memeVideoTitle = title;
+        this.memeVideoVertical = vertical;
     }
 
-    public void setSceneVideo(String videoId, String title) {
+    public void setSceneVideo(String videoId, String title, boolean vertical) {
         this.sceneVideoId = videoId;
         this.sceneVideoTitle = title;
+        this.sceneVideoVertical = vertical;
     }
 
     public void setDiagram(String diagram, String alt) {
@@ -125,8 +134,10 @@ public class Document {
     public String getMeme() { return meme; }
     public String getMemeVideoId() { return memeVideoId; }
     public String getMemeVideoTitle() { return memeVideoTitle; }
+    public boolean isMemeVideoVertical() { return memeVideoVertical; }
     public String getSceneVideoId() { return sceneVideoId; }
     public String getSceneVideoTitle() { return sceneVideoTitle; }
+    public boolean isSceneVideoVertical() { return sceneVideoVertical; }
     public String getDiagram() { return diagram; }
     public String getDiagramAlt() { return diagramAlt; }
     public String[] getRelatedSlugs() { return relatedSlugs; }

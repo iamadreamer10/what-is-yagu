@@ -237,7 +237,7 @@ class ContentParserTest {
     @Test
     void AC_F1_20_진짜_문서는_검사를_통과하고_칸을_나눠_읽는다() {
         ContentSet set = ContentParser.parse(REAL_CONTENT);
-        assertThat(set.docs()).hasSize(33);
+        assertThat(set.docs()).hasSize(34);
         // 리그 운영 문서는 league 폴더에서 LEAGUE 종류로 읽는다 (#60)
         assertThat(set.docs()).filteredOn(d -> d.kind() == com.whatisyagu.domain.DocKind.LEAGUE)
                 .extracting(ContentSet.DocRow::slug)
@@ -253,6 +253,17 @@ class ContentParserTest {
         assertThat(doc(set, "positions").diagram()).isEqualTo("positions.svg");
         assertThat(doc(set, "positions").emotions()).isEmpty();
         assertThat(doc(set, "hit").meme()).isNull();
+    }
+
+    @Test
+    void AC_F1_20_세로_영상_표시는_영상이_있을_때만_true_false로_쓴다() throws IOException {
+        copyContent();
+        replaceInFile("docs/basics/hit.md", "display_order: 10\n", "display_order: 10\nmeme_video_vertical: true\n");
+        replaceInFile("docs/basics/strike-ball.md", "meme_video_vertical: true", "meme_video_vertical: yes");
+        assertThatThrownBy(() -> ContentParser.parse(dir))
+                .isInstanceOf(ContentFormatException.class)
+                .hasMessageContaining("hit.md: meme_video_vertical 만 있고 meme_video_id 이(가) 없다")
+                .hasMessageContaining("strike-ball.md: meme_video_vertical 은(는) true 나 false 다 (yes)");
     }
 
     @Test

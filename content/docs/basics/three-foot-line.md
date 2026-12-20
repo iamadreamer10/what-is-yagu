@@ -8,6 +8,7 @@ related: [force-out-tag-out, bunt, sacrifice-bunt-fly]
 display_order: 19
 scene_video_id: rt40j3-K5jM
 scene_video_title: 그라운드에 누워버린 감독
+scene_video_vertical: true
 ---
 
 ## 정의

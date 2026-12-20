@@ -168,8 +168,8 @@ public class ContentImportService {
             row.emotions().forEach(e -> tags.add(DocumentTag.emotion(e)));
             Document doc = new Document(row.slug(), row.kind(), row.title(), row.definition(), row.explanation(),
                     row.meme(), row.displayOrder(), tags);
-            doc.setMemeVideo(row.memeVideoId(), row.memeVideoTitle());
-            doc.setSceneVideo(row.sceneVideoId(), row.sceneVideoTitle());
+            doc.setMemeVideo(row.memeVideoId(), row.memeVideoTitle(), row.memeVideoVertical());
+            doc.setSceneVideo(row.sceneVideoId(), row.sceneVideoTitle(), row.sceneVideoVertical());
             doc.setDiagram(row.diagram(), row.diagramAlt());
             doc.setLinks(row.related().toArray(String[]::new),
                     row.statLinks().stream().map(s -> s.code()).toArray(String[]::new));

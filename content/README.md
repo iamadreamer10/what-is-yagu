@@ -36,6 +36,7 @@ content/
 | `display_order` | 예 | 목록 순서. 같은 종류 안에서 겹치면 안 된다 |
 | `meme_video_id`, `meme_video_title` | 아니오 | 밈 유튜브 영상 ID와 제목. 둘 다 있거나 둘 다 없다. 본문에 밈이 없으면 둘 수 없다 (D-107) |
 | `scene_video_id`, `scene_video_title` | 아니오 | 실제 경기 장면 유튜브 영상 ID와 제목. 둘 다 있거나 둘 다 없다 (D-108) |
+| `meme_video_vertical`, `scene_video_vertical` | 아니오 | 세로 영상(쇼츠)이면 `true`. 안 적으면 가로다. 그 영상이 있을 때만 둔다 (D-127) |
 | `diagram`, `diagram_alt` | 아니오 | `images/` 안의 그림 파일 이름(영문 소문자·숫자·`-`, `.svg`)과 그림을 글로 옮긴 한 줄. 둘 다 있거나 둘 다 없고, 파일이 있어야 한다 (D-115) |
 | `stat_links` | 아니오 | 기록 읽는 법의 부문 코드 목록(`avg`, `hr`, `era` …, TOP 5의 15개 부문). 그 부문 카드로 잇는다 (D-116) |
 
@@ -58,7 +59,7 @@ content/
 | `stat-guides/stat_notes.csv` | 나머지 TOP 5 부문 11개의 "어떻게 쌓이나" 설명 (category, basis_season, note, term_slugs) (D-098) | 11개 부문과 타율·평균자책점 설명 씀 (2026-12-08) |
 | `sources/allstar_fan_votes.csv` | 2024~2026 올스타전 팬 투표 후보 전체 득표 (year, league, position, player, team, fan_votes, player_votes, total_score). 대표 선수 사실 한 줄의 출처로만 쓴다 (D-087) | 내가 준 이미지를 AI가 옮김. 2024 서호철 총점은 계산값 |
 | `sources/featured_candidates_review.md` | 대표 선수 고르는 기준과 후보 검수 메모. 적재하지 않는다 | 2026-12-07 초안 |
-| `docs/basics/*.md` | 야구 기본 문서 28개 (D-070, D-112, D-114) | AI 초안, 나 검토 (2026-12-13, #57). `rainout`·`video-review`에 확인 필요 주석이 남아 있다 |
+| `docs/basics/*.md` | 야구 기본 문서 29개 (D-070, D-112, D-114, D-125) | AI 초안, 나 검토 (2026-12-13, #57). `batting-order`는 AI 초안, 검토 전 (2026-12-20, #82). `rainout`·`video-review`에 확인 필요 주석이 남아 있다 |
 | `docs/league/*.md` | 리그 운영 문서 5개 (`teams`, `regular-season`, `postseason`, `standings-rules`, `schedule`) | AI 초안, 나 확인 (2026-12-16, #60) |
 | `images/positions.svg` | 수비 위치 그림. 야구 기본 문서 1개가 쓴다 (D-115) | 2026-12-13 (#57) |
 | `images/rainout.svg` | 우천 취소 갈래 흐름도. 야구 기본 문서 1개가 쓴다 (D-124) | 2026-12-17 (#79) |

@@ -26,6 +26,8 @@ export interface DocSummary {
 export interface Video {
   videoId: string
   title: string
+  /** 세로 영상(쇼츠) (D-127) */
+  vertical: boolean
 }
 
 export interface DocDetail {
@@ -74,9 +76,14 @@ export function fetchDoc(slug: string, signal?: AbortSignal): Promise<DocDetail>
   return get<DocDetail>(`/api/docs/${encodeURIComponent(slug)}`, signal)
 }
 
-/** 유튜브 썸네일과 새 탭 주소 (D-107). */
+/** 유튜브 썸네일, 화면 안 재생, 새 탭 주소 (D-107, D-127). */
 export function youtubeThumb(videoId: string) {
   return `https://i.ytimg.com/vi/${videoId}/hqdefault.jpg`
+}
+
+/** 썸네일을 누른 뒤에만 부른다. 누른 다음이라 바로 재생한다. */
+export function youtubeEmbed(videoId: string) {
+  return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&playsinline=1&rel=0`
 }
 
 export function youtubeUrl(videoId: string) {
