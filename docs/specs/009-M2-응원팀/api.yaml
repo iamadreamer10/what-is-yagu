@@ -1,0 +1,254 @@
+openapi: 3.0.3
+info:
+  title: 야구!게뭔데 F2 응원팀 API
+  version: 0.1.0
+  description: |
+    F2 재미로 정해 보는 응원팀의 요청·응답 원본이다 (D-025). 기준은 `spec.md`이고, 다르면 spec.md부터 고친다.
+    - 상태: 초안 (AI 초안, 2026-12-28, #100). 명세와 함께 승인받는다.
+    - 형식과 오류 모양은 F1(`../004-F1-야구정보/api.yaml`)과 같다.
+    - 질문과 선택지는 번호로 가리킨다. 둘 다 1부터 시작하고 화면 순서와 같다. 내부 id는 내보내지 않는다.
+    - 점수는 어느 응답에도 넣지 않는다 (AC-F2-01, 09).
+    - 비어 있는 목록은 `[]`로 준다.
+servers:
+  - url: /
+tags:
+  - name: TEAM_QUIZ
+    description: 재미로 정해 보는 응원팀
+
+paths:
+  /api/team-quiz:
+    get:
+      tags: [TEAM_QUIZ]
+      summary: 질문과 선택지
+      description: |
+        질문 7개를 순서대로 준다. 질문마다 마지막 선택지는 "상관없어요"다.
+        팀별 점수, 축 이름, 이유 문장은 담지 않는다. (AC-F2-01)
+      x-actor: 유저
+      operationId: getTeamQuiz
+      responses:
+        '200':
+          description: 질문 목록
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TeamQuizResponse' }
+              example:
+                questions:
+                  - questionNo: 1
+                    text: 어떤 야구장에 가 보고 싶어요?
+                    choices:
+                      - { choiceNo: 1, text: 새로 지어 깔끔한 곳 }
+                      - { choiceNo: 2, text: 오래돼서 이야기가 쌓인 곳 }
+                      - { choiceNo: 3, text: 상관없어요 }
+                  - questionNo: 2
+                    text: 야구장 분위기는 어떤 게 좋아요?
+                    choices:
+                      - { choiceNo: 1, text: 크고 탁 트인 곳 }
+                      - { choiceNo: 2, text: 아담하고 오붓한 곳 }
+                      - { choiceNo: 3, text: 비가 와도 걱정 없는 지붕 있는 곳 }
+                      - { choiceNo: 4, text: 상관없어요 }
+                  - questionNo: 3
+                    text: 어떤 팀 이야기가 더 끌려요?
+                    choices:
+                      - { choiceNo: 1, text: 우승을 여러 번 해 본 팀 }
+                      - { choiceNo: 2, text: 우승 한 번이 아주 특별한 팀 }
+                      - { choiceNo: 3, text: 상관없어요 }
+                  - questionNo: 4
+                    text: 어느 쪽 팬이 되어 보고 싶어요?
+                    choices:
+                      - { choiceNo: 1, text: 얼마 전 우승의 기쁨을 맛본 팀 }
+                      - { choiceNo: 2, text: 오래 기다린 우승의 순간을 함께할 팀 }
+                      - { choiceNo: 3, text: 상관없어요 }
+                  - questionNo: 5
+                    text: 어떤 팀에 더 눈이 가요?
+                    choices:
+                      - { choiceNo: 1, text: 확실한 스타가 앞장서는 팀 }
+                      - { choiceNo: 2, text: 여러 선수가 돌아가며 빛나는 팀 }
+                      - { choiceNo: 3, text: 상관없어요 }
+                  - questionNo: 6
+                    text: 어떤 경기가 더 재밌을 것 같아요?
+                    choices:
+                      - { choiceNo: 1, text: 안타가 줄줄이 이어지는 경기 }
+                      - { choiceNo: 2, text: 안타 하나하나가 귀해서 조마조마한 경기 }
+                      - { choiceNo: 3, text: 상관없어요 }
+                  - questionNo: 7
+                    text: 끌리는 색을 하나 골라 주세요
+                    choices:
+                      - { choiceNo: 1, text: 빨강 }
+                      - { choiceNo: 2, text: 파랑·남색 }
+                      - { choiceNo: 3, text: 주황 }
+                      - { choiceNo: 4, text: 버건디 }
+                      - { choiceNo: 5, text: 검정 }
+                      - { choiceNo: 6, text: 상관없어요 }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+  /api/team-quiz/result:
+    post:
+      tags: [TEAM_QUIZ]
+      summary: 고른 답으로 팀 1~3개
+      description: |
+        고른 답 7개로 점수를 더해 앞선 팀부터 1~3개를 준다. 순서와 자르는 기준은 spec.md 6.3. (AC-F2-02~05, 07~09)
+        모두 "상관없어요"면 팀 없이 `teams: []`로 200이다. 오류가 아니다 (AC-F2-06).
+        답은 저장하지 않는다. 같은 답이면 늘 같은 결과다 (AC-F2-04). 자원을 만들지 않으므로 201이 아니라 200이다.
+      x-actor: 유저
+      operationId: getTeamQuizResult
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TeamQuizResultRequest' }
+            example:
+              answers:
+                - { questionNo: 1, choiceNo: 1 }
+                - { questionNo: 2, choiceNo: 1 }
+                - { questionNo: 3, choiceNo: 2 }
+                - { questionNo: 4, choiceNo: 2 }
+                - { questionNo: 5, choiceNo: 2 }
+                - { questionNo: 6, choiceNo: 1 }
+                - { questionNo: 7, choiceNo: 2 }
+      responses:
+        '200':
+          description: 맞는 팀 (0~3개)
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/TeamQuizResultResponse' }
+              examples:
+                teams:
+                  summary: 팀이 있을 때 (spec.md 6.3 계산 예시)
+                  value:
+                    teams:
+                      - team: { code: nc, shortName: NC, fullName: NC 다이노스, mainColor: 남색·금색 }
+                        reason: 4명의 선수가 부문별 TOP 5에 이름을 올렸어요
+                        cheerSong:
+                          title: 마산스트리트
+                          youtubeSearchUrl: 'https://www.youtube.com/results?search_query=NC+%EB%8B%A4%EC%9D%B4%EB%85%B8%EC%8A%A4+%EB%A7%88%EC%82%B0%EC%8A%A4%ED%8A%B8%EB%A6%AC%ED%8A%B8'
+                      - team: { code: lotte, shortName: 롯데, fullName: 롯데 자이언츠, mainColor: 남색·빨강 }
+                        reason: 5명의 선수가 부문별 TOP 5에 이름을 올렸어요
+                        cheerSong:
+                          title: 부산갈매기
+                          youtubeSearchUrl: 'https://www.youtube.com/results?search_query=%EB%A1%AF%EB%8D%B0+%EC%9E%90%EC%9D%B4%EC%96%B8%EC%B8%A0+%EB%B6%80%EC%82%B0%EA%B0%88%EB%A7%A4%EA%B8%B0'
+                      - team: { code: samsung, shortName: 삼성, fullName: 삼성 라이온즈, mainColor: 파랑 }
+                        reason: 4명의 선수가 부문별 TOP 5에 이름을 올렸어요
+                        cheerSong:
+                          title: 엘도라도
+                          youtubeSearchUrl: 'https://www.youtube.com/results?search_query=%EC%82%BC%EC%84%B1+%EB%9D%BC%EC%9D%B4%EC%98%A8%EC%A6%88+%EC%97%98%EB%8F%84%EB%9D%BC%EB%8F%84'
+                allNeutral:
+                  summary: 모두 "상관없어요" (S3)
+                  value:
+                    teams: []
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '500': { $ref: '#/components/responses/InternalError' }
+
+components:
+  responses:
+    BadRequest:
+      description: |
+        답이 빠짐, 한 질문에 두 번 답함, 없는 질문·선택지 번호, 값이 비었거나 읽을 수 없는 본문 (AC-F2-10).
+        어느 답이 틀렸는지는 알려 주지 않는다. 화면은 "답을 다시 골라 주세요"를 띄우고 첫 질문으로 보낸다 (spec.md 9번)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: BAD_REQUEST, message: 값이 잘못됐어요, traceId: 8f2c1a9e0b7d4c3a }
+    InternalError:
+      description: 그 밖의 오류. 서버 로그에 같은 traceId를 남긴다
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/Error' }
+          example: { code: INTERNAL_ERROR, message: 잠시 뒤에 다시 시도해 주세요, traceId: 8f2c1a9e0b7d4c3a }
+
+  schemas:
+    Error:
+      type: object
+      description: F1과 같은 공통 오류 모양 (docs/design/api.md)
+      required: [code, message, traceId]
+      properties:
+        code: { type: string, enum: [BAD_REQUEST, INTERNAL_ERROR], example: BAD_REQUEST }
+        message: { type: string, description: 사용자에게 보여 줄 짧은 말, example: 값이 잘못됐어요 }
+        traceId: { type: string, description: 서버 로그와 맞춰 볼 id, example: 8f2c1a9e0b7d4c3a }
+
+    TeamQuizResponse:
+      type: object
+      required: [questions]
+      properties:
+        questions:
+          type: array
+          description: questionNo 오름차순
+          minItems: 7
+          maxItems: 7
+          items: { $ref: '#/components/schemas/Question' }
+
+    Question:
+      type: object
+      required: [questionNo, text, choices]
+      properties:
+        questionNo: { type: integer, minimum: 1, description: 질문 번호 (화면 순서), example: 1 }
+        text: { type: string, example: '어떤 야구장에 가 보고 싶어요?' }
+        choices:
+          type: array
+          description: choiceNo 오름차순. 마지막은 늘 "상관없어요"
+          minItems: 2
+          items: { $ref: '#/components/schemas/Choice' }
+
+    Choice:
+      type: object
+      required: [choiceNo, text]
+      properties:
+        choiceNo: { type: integer, minimum: 1, description: 그 질문 안의 선택지 번호 (화면 순서), example: 1 }
+        text: { type: string, example: 새로 지어 깔끔한 곳 }
+
+    TeamQuizResultRequest:
+      type: object
+      required: [answers]
+      properties:
+        answers:
+          type: array
+          description: 질문마다 답 하나씩 모두 7개. 순서는 상관없다. "상관없어요"도 그 번호로 보낸다 (빼면 400)
+          minItems: 7
+          maxItems: 7
+          items: { $ref: '#/components/schemas/Answer' }
+
+    Answer:
+      type: object
+      required: [questionNo, choiceNo]
+      properties:
+        questionNo: { type: integer, minimum: 1, example: 1 }
+        choiceNo: { type: integer, minimum: 1, example: 1 }
+
+    TeamQuizResultResponse:
+      type: object
+      required: [teams]
+      properties:
+        teams:
+          type: array
+          description: 앞선 팀부터. 모두 "상관없어요"면 []. 점수와 순위 숫자는 담지 않는다
+          minItems: 0
+          maxItems: 3
+          items: { $ref: '#/components/schemas/MatchedTeam' }
+
+    MatchedTeam:
+      type: object
+      required: [team, reason, cheerSong]
+      properties:
+        team: { $ref: '#/components/schemas/TeamSummary' }
+        reason: { type: string, description: '그 팀이 가장 많은 점수를 받은 답으로 만든 한 줄 (AC-F2-07, 08)', example: 4명의 선수가 부문별 TOP 5에 이름을 올렸어요 }
+        cheerSong: { $ref: '#/components/schemas/CheerSong' }
+
+    TeamSummary:
+      type: object
+      description: F1의 TeamSummary와 같다. 화면은 code로 팀 상세에 잇는다
+      required: [code, shortName, fullName, mainColor]
+      properties:
+        code: { type: string, example: nc }
+        shortName: { type: string, example: NC }
+        fullName: { type: string, example: NC 다이노스 }
+        mainColor: { type: string, description: 팀 색 이름, example: 남색·금색 }
+
+    CheerSong:
+      type: object
+      description: F1의 CheerSong과 같다. 링크는 늘 있다 (D-092)
+      required: [youtubeSearchUrl]
+      properties:
+        title: { type: string, nullable: true, description: 곡을 아직 안 골랐으면 null, example: 마산스트리트 }
+        youtubeSearchUrl:
+          type: string
+          format: uri
+          description: '"팀 정식 이름 + 곡 제목"(곡이 없으면 "+ 응원가") 유튜브 검색 (새 탭)'
