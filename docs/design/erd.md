@@ -3,6 +3,7 @@
 > 상태: 승인 (나, 2026-12-01, 2주차 2-2). 전체 수준이다. 필드·요청/응답 상세는 기능 상세 설계 때 채운다.
 > 지금 상태 문서다. ERD 그림은 이 파일에만 둔다 (D-026). 그림에는 키(PK·FK·자연 키)와 관계를 가르는 칸만 적고, 나머지 필드는 기능 명세(`specs/<번호>-F1-…/spec.md` 5번)에 적는다. 다만 DOCUMENT는 머리말 칸이 많아 코드(`domain/Document.java`)의 칸을 모두 적는다 (#73).
 > 근거: `features.md` (승인 2026-12-01), D-058~D-068, D-086, D-087
+> F2의 QUIZ 표 3개는 초안이다 (2026-12-28, #100). 필드는 `specs/009-M2-응원팀/spec.md` 5번.
 
 ## 한눈에 보기
 
@@ -114,13 +115,16 @@ erDiagram
     }
     QUIZ_QUESTION {
         bigint id PK
-        int display_order
+        int question_no UK "자연 키, 화면 순서"
+        string axis "STADIUM, TRADITION, STAR_TEAM, BATTING, UNIFORM_COLOR"
     }
     QUIZ_CHOICE {
         bigint id PK
         bigint question_id FK
+        int choice_no "질문 안에서 유일, 화면 순서"
     }
     QUIZ_CHOICE_SCORE {
+        bigint id PK
         bigint choice_id FK
         bigint team_id FK
         int score
@@ -137,7 +141,9 @@ erDiagram
 | FEATURED_PLAYER는 시즌별이다 | 1년에 한 번 내가 골라 넣고, 해마다 기록으로 남는다. 팀마다 3명, `(season, team_id, player_id)`는 하나뿐이다 | D-065, D-087 |
 | 올스타 팬 투표는 표가 없다 | 사실 한 줄의 출처로만 쓴다. `content/sources/`에만 둔다 | D-087 |
 | DOCUMENT의 관련 문서 | 따로 표를 두지 않고 DOCUMENT에 관련 slug 목록 칸(배열)으로 둔다 | AC-F1-15 |
-| QUIZ_CHOICE_SCORE를 따로 둔다 | 선택지마다 팀별 점수가 붙는다. 팀을 외래키로 걸어 팀 이름이 틀리면 넣을 때 바로 걸린다 | F2 상세 설계 때 확정 |
+| QUIZ_CHOICE_SCORE를 따로 둔다 | 선택지마다 팀별 점수가 붙는다. `(choice_id, team_id)`는 하나뿐이다. 없는 팀 이름은 적재할 때 걸린다. "상관없어요"는 줄이 없고 0점으로 센다 | D-131 (제안), AC-F2-11 |
+| QUIZ_QUESTION에 axis를 둔다 | 동점일 때 고른 색을 먼저 보므로 어느 질문이 색 질문인지 알아야 한다 | D-131 (제안), F2 명세 6.3 |
+| 고른 답과 결과는 표가 없다 | 저장·공유는 MVP 범위 밖이다. 보낸 답으로 그때 계산한다 | F2 명세 2번 |
 
 ## F3 상황 검색 (확장판, D-057)
 
