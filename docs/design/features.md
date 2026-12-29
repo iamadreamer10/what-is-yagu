@@ -91,21 +91,22 @@
 - 고인물을 계속 보게 만든 것: 마음에 드는 팀·선수 12/15 → 좋아하는 선수 스타일도 축 후보다.
 - 설문이 응원팀을 정한 이유를 직접 묻지는 않았지만, 문항을 더하지 않고 지금 설문으로 충분하다고 본다 (나, 2026-11-17). 축은 위 근거와 내 경험으로 세운다.
 
-### 성향 축 (D-129)
-축은 5개다. 질문과 점수식은 `docs/specs/009-M2-응원팀/spec.md`에 있다. 후보 12개의 비교는 `docs/specs/009-M2-응원팀/axis-candidates.md`에 있다.
+### 성향 축 (D-129, D-134)
+팀마다 잘하는 것과 내세울 것에만 점수를 준다. 질문과 점수식은 `docs/specs/009-M2-응원팀/spec.md`에 있다. 후보 12개의 비교는 `docs/specs/009-M2-응원팀/axis-candidates.md`에 있다.
 
 | 축 | 재는 방법 | 데이터 |
 | --- | --- | --- |
-| 전통 강호 | 한국시리즈 우승 횟수·연도 (1982년부터 전체) | `content/teams/korean_series_winners.csv` |
+| 공격 장면 | 홈런·도루 TOP 5, 팀 타율 (2026) | `content/records/2026/batting_top5.csv`, `team_standings.csv` |
+| 투수 | 선발 부문과 세이브 TOP 5 (2026) | `content/records/2026/pitching_top5.csv` |
 | 구장 | 개장 연도, 좌석 수, 지붕 | `content/teams/stadiums.csv` |
-| 스타 군단 / 원팀 | 부문별 TOP 5에 든 선수 수와 몰림 정도 (거친 대용치, 2026) | `content/records/2026/batting_top5.csv`, `pitching_top5.csv` |
+| 우승 | 한국시리즈 우승 횟수·연도 (1982년부터 전체) | `content/teams/korean_series_winners.csv` |
+| 선수 | 여러 부문 TOP 5에 든 스타, 오래 활약한 대표 선수 | `content/records/2026/`, `content/teams/featured_players.csv` |
 | 유니폼 색 | 사용자가 고른 색이 대표 색에 들어간 팀 | `content/teams/teams.csv` |
-| 타격 (소총부대) | 팀 타율 (2026) | `content/records/2026/team_standings.csv` |
 
 직관 응원의 재미는 점수에 넣지 않고 결과 화면의 응원가 링크로 보여 준다.
 
 ### 고르지 않은 축 후보 (2026-12-07 목록)
-지표 목록은 내가 냈고, 재는 방법은 AI 제안이다.
+지표 목록은 내가 냈고, 재는 방법은 AI 제안이다. 홈런·도루·선발·불펜은 팀 기록 대신 선수 TOP 5로 다시 넣었다 (D-134).
 
 | 축 후보 | 재는 방법 | 지금 데이터 |
 | --- | --- | --- |
