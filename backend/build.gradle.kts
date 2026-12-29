@@ -23,6 +23,8 @@ dependencies {
 	implementation("org.springframework.boot:spring-boot-starter-validation")
 	implementation("org.apache.commons:commons-csv:1.14.0")
 	implementation("org.springframework.boot:spring-boot-starter-webmvc")
+	// 응원팀 알맹이(content/quiz/quiz.yaml)를 읽는다. 버전은 Spring Boot가 정한다 (D-136)
+	implementation("org.yaml:snakeyaml")
 	runtimeOnly("org.postgresql:postgresql")
 	testImplementation("org.springframework.boot:spring-boot-starter-actuator-test")
 	testImplementation("org.springframework.boot:spring-boot-starter-data-jpa-test")
