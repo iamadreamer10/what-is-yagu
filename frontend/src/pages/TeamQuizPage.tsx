@@ -49,11 +49,19 @@ export default function TeamQuizPage() {
     }
   }, [step, current, location.key, navigate])
 
-  // 주소가 그대로라 Layout이 맨 위로 올리지 않는다
+  // 주소가 그대로라 Layout이 맨 위로 올리지 않는다.
+  // 뒤로 갈 때 브라우저가 옛 스크롤 자리를 되살리는 것도 이 화면에서만 끈다.
   const hasResult = result !== null
   useEffect(() => {
+    window.history.scrollRestoration = 'manual'
     window.scrollTo(0, 0)
-  }, [current, hasResult])
+  }, [location.key, current, hasResult])
+  useEffect(
+    () => () => {
+      window.history.scrollRestoration = 'auto'
+    },
+    [],
+  )
 
   const onQuestions = useCallback((q: Question[]) => update(runId, { questions: q }), [update, runId])
   const onResult = useCallback((r: MatchedTeam[]) => update(runId, { result: r }), [update, runId])
@@ -91,7 +99,8 @@ export default function TeamQuizPage() {
     <div>
       <h2 className="text-xl font-bold">나에게 맞는 응원팀은?</h2>
       <p className="mt-1 text-sm text-ink-soft">재미로 보는 결과예요</p>
-      <div className="mt-6">{body}</div>
+      {/* F1과 함께 쓰는 "다시 시도"도 이 화면에서는 48px 이상으로 한다 */}
+      <div className="mt-6 [&_button]:min-h-12">{body}</div>
     </div>
   )
 }
