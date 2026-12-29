@@ -37,6 +37,19 @@
   --color-team-hanwha: #fc4e00;
   --color-team-nc: #315288;
   --color-team-kiwoom: #570514;
+
+  /* 응원팀 뜸 들이는 화면의 점 3개 (docs/specs/009-M2-응원팀/wireframe/screens.md 3번) */
+  --animate-waiting-dot: waiting-dot 1.2s ease-in-out infinite both;
+  @keyframes waiting-dot {
+    0%,
+    70%,
+    100% {
+      opacity: 0.25;
+    }
+    35% {
+      opacity: 1;
+    }
+  }
 }
 
 body {
