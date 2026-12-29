@@ -10,13 +10,14 @@ content/
 ├─ records/<시즌>/   팀 순위, 타자·투수 TOP 5 (csv)
 ├─ teams/            구단 기본 정보, 한국시리즈 우승, 구장 정보, 응원가, 대표 선수, 팀 특이사항 (csv)
 ├─ stat-guides/      기록 기준표 (csv)
+├─ quiz/             응원팀 알맹이: 질문, 선택지, 어울리는 팀과 점수, 이유 문장 (yaml)
 ├─ docs/basics/      야구 기본 문서 (md + 머리말)
 ├─ docs/league/      리그 운영 문서 (md + 머리말)
 ├─ images/           문서에 넣는 직접 그린 그림 (svg). 앱이 아니라 nginx가 /images/ 로 내보낸다 (D-115, D-118)
 └─ sources/          DB에 넣지 않는 원자료 (올스타 팬 투표, 대표 선수 검수 메모)
 ```
 
-- 표는 CSV(UTF-8, 첫 줄은 칸 이름)로 둔다.
+- 표는 CSV(UTF-8, 첫 줄은 칸 이름)로 둔다. 응원팀 알맹이만 YAML 파일 하나다 (D-136).
 - 문서는 Markdown이고, 맨 위 머리말(front matter)에 아래 "문서 머리말 칸"을 적는다. 본문은 `## 정의`, `## 풀이`, `## 밈` 순서다. 밈은 없어도 된다.
 - 화면과 API는 자연 키(팀 짧은 이름, 문서 slug)로 가리킨다. 통째로 바꿔도 링크가 깨지지 않는다.
 - 아직 없는 폴더는 처음 파일을 넣을 때 만든다.
@@ -40,6 +41,25 @@ content/
 | `diagram`, `diagram_alt` | 아니오 | `images/` 안의 그림 파일 이름(영문 소문자·숫자·`-`, `.svg`)과 그림을 글로 옮긴 한 줄. 둘 다 있거나 둘 다 없고, 파일이 있어야 한다 (D-115) |
 | `stat_links` | 아니오 | 기록 읽는 법의 부문 코드 목록(`avg`, `hr`, `era` …, TOP 5의 15개 부문). 그 부문 카드로 잇는다 (D-116) |
 
+### 응원팀 알맹이 쓰는 법 (`quiz/quiz.yaml`)
+
+모양과 검사 전체는 `docs/specs/009-M2-응원팀/spec.md` 6.1과 6.6에 있다. 틀린 곳이 있으면 모두 모아 알리고 적재가 멈춘다.
+
+```yaml
+questions:
+  - text: (임시) 질문 1            # 100자까지
+    choices:
+      - text: (임시) 선택지 1      # 50자까지
+        teams:                     # 어울리는 팀만 적는다. 1팀 이상
+          - { team: KT, score: 3, reasons: ["(임시) 이유 문장"] }   # 점수는 1 이상의 정수, 이유는 1개 이상, 하나에 100자까지
+```
+
+- 번호는 쓰지 않는다. 적은 순서가 화면 순서다.
+- "상관없어요"는 적지 않는다. 프로그램이 질문마다 맨 끝에 붙인다.
+- 유니폼 색을 묻는 질문에만 `color: true`를 적는다. 하나까지만 둔다.
+- `team`은 `teams.csv`의 짧은 이름(`short_name`)이다.
+- 들여쓰기는 탭이 아니라 빈칸으로 한다. 글이 숫자로만 되어 있거나 `: `, ` #`가 들어가면 따옴표로 감싼다.
+
 ## 파일
 
 | 파일 | 내용 | 상태 |
@@ -57,6 +77,7 @@ content/
 | `teams/transfers.csv` | 기록을 낸 뒤 팀을 옮긴 선수 (player, from_team, to_team, source). 팀 상세의 TOP 5 선수에 반영 (D-088) | 나 지정 (2026-12-07). 다른 TOP 5 선수의 이동은 아직 확인 전 |
 | `stat-guides/stat_guides.csv` | 기록 기준표, 등급 부문 4개(타율·홈런·도루·평균자책점) (category, basis_season, better, min_value, max_value, grade, label, explanation, term_slugs). 구간 시작 포함, 끝 미포함 (D-048, D-098) | 4개 부문 구간·한 줄까지 씀, 풀이는 비워 둠 (2026-12-08, D-100). 구간·한 줄·풀이는 내가 쓴다. 쓰는 법은 `docs/specs/005-4주차-개발/stat-guide-worksheet.md` |
 | `stat-guides/stat_notes.csv` | 나머지 TOP 5 부문 11개의 "어떻게 쌓이나" 설명 (category, basis_season, note, term_slugs) (D-098) | 11개 부문과 타율·평균자책점 설명 씀 (2026-12-08) |
+| `quiz/quiz.yaml` | 응원팀 알맹이 (D-136) | 모두 "(임시)" 글이다. 점수에도 뜻이 없다. 진짜 내용은 내가 나중에 정한다 (D-135) |
 | `sources/allstar_fan_votes.csv` | 2024~2026 올스타전 팬 투표 후보 전체 득표 (year, league, position, player, team, fan_votes, player_votes, total_score). 대표 선수 사실 한 줄의 출처로만 쓴다 (D-087) | 내가 준 이미지를 AI가 옮김. 2024 서호철 총점은 계산값 |
 | `sources/featured_candidates_review.md` | 대표 선수 고르는 기준과 후보 검수 메모. 적재하지 않는다 | 2026-12-07 초안 |
 | `docs/basics/*.md` | 야구 기본 문서 29개 (D-070, D-112, D-114, D-125) | AI 초안, 나 검토 (2026-12-13, #57). `batting-order`는 AI 초안, 나 검토 (2026-12-20, #82). `rainout`·`video-review`는 리그규정으로 확인 (2026-12-20, #61) |
