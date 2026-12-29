@@ -2,6 +2,9 @@ import { useCallback, useState } from 'react'
 import { Link, useParams } from 'react-router'
 import { fetchTeam, type FeaturedPlayer, type Stadium, type TeamDetail, type TopPlayer } from '../api/teams'
 import { useApi } from '../useApi'
+import Card from '../components/Card'
+import ErrorBox from '../components/ErrorBox'
+import External from '../components/External'
 import StadiumMap from '../components/StadiumMap'
 import { teamDotClass } from '../teamColors'
 
@@ -43,20 +46,8 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   )
 }
 
-function Card({ children }: { children: React.ReactNode }) {
-  return <div className="rounded-xl border border-line bg-card p-4">{children}</div>
-}
-
 function Soon() {
   return <p className="text-sm text-outline">{SOON}</p>
-}
-
-function External({ href, children, label }: { href: string; children: React.ReactNode; label?: string }) {
-  return (
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label} className="font-semibold text-primary">
-      {children}
-    </a>
-  )
 }
 
 function Header({ team }: { team: TeamDetail }) {
@@ -294,17 +285,6 @@ function NotFound() {
       <Link to="/standings" className="mt-4 inline-block rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white">
         팀 순위로 돌아가기
       </Link>
-    </section>
-  )
-}
-
-function ErrorBox({ onRetry }: { onRetry: () => void }) {
-  return (
-    <section className="py-10 text-center" role="alert">
-      <p className="text-lg font-bold">잠시 뒤에 다시 시도해 주세요</p>
-      <button type="button" onClick={onRetry} className="mt-4 rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white">
-        다시 시도
-      </button>
     </section>
   )
 }
