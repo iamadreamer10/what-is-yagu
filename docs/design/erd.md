@@ -116,7 +116,7 @@ erDiagram
     QUIZ_QUESTION {
         bigint id PK
         int question_no UK "자연 키, 화면 순서"
-        string axis "STADIUM, TRADITION, STAR_TEAM, BATTING, UNIFORM_COLOR"
+        boolean is_color "색 질문인지"
     }
     QUIZ_CHOICE {
         bigint id PK
@@ -141,8 +141,8 @@ erDiagram
 | FEATURED_PLAYER는 시즌별이다 | 1년에 한 번 내가 골라 넣고, 해마다 기록으로 남는다. 팀마다 3명, `(season, team_id, player_id)`는 하나뿐이다 | D-065, D-087 |
 | 올스타 팬 투표는 표가 없다 | 사실 한 줄의 출처로만 쓴다. `content/sources/`에만 둔다 | D-087 |
 | DOCUMENT의 관련 문서 | 따로 표를 두지 않고 DOCUMENT에 관련 slug 목록 칸(배열)으로 둔다 | AC-F1-15 |
-| QUIZ_CHOICE_SCORE를 따로 둔다 | 선택지마다 팀별 점수가 붙는다. `(choice_id, team_id)`는 하나뿐이다. 없는 팀 이름은 적재할 때 걸린다. "상관없어요"는 줄이 없고 0점으로 센다 | D-131 (제안), AC-F2-11 |
-| QUIZ_QUESTION에 axis를 둔다 | 동점일 때 고른 색을 먼저 보므로 어느 질문이 색 질문인지 알아야 한다 | D-131 (제안), F2 명세 6.3 |
+| QUIZ_CHOICE_SCORE를 따로 둔다 | 선택지마다 어울리는 팀의 점수와 이유 문장이 붙는다. `(choice_id, team_id)`는 하나뿐이다. 없는 팀 이름은 적재할 때 걸린다. 줄이 없으면 0점이고, "상관없어요"에는 줄이 없다 | D-136, AC-F2-11 |
+| QUIZ_QUESTION에 is_color를 둔다 | 동점일 때 색이 맞는 팀을 먼저 보고, 색 이유는 덤으로 붙이므로 어느 질문이 색 질문인지 알아야 한다 | D-136, F2 명세 6.2, 6.3 |
 | 고른 답과 결과는 표가 없다 | 저장·공유는 MVP 범위 밖이다. 보낸 답으로 그때 계산한다 | F2 명세 2번 |
 
 ## F3 상황 검색 (확장판, D-057)
