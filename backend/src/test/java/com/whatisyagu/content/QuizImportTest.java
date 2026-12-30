@@ -9,7 +9,6 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.StandardCopyOption;
 import java.util.List;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Tag;
@@ -80,7 +79,7 @@ class QuizImportTest {
 
     @Test
     void AC_F2_11_없는_팀_이름이면_적재가_멈추고_이전_표가_그대로다() throws IOException {
-        copyContent("three-questions.yaml");
+        SampleContent.copyWithQuiz(dir, "three-questions.yaml");
         Path quiz = dir.resolve("quiz/quiz.yaml");
         String text = Files.readString(quiz, StandardCharsets.UTF_8);
         assertThat(text).contains("team: KIA", "team: 한화");
@@ -98,7 +97,7 @@ class QuizImportTest {
 
     @Test
     void AC_F2_11_알맹이_파일이_없으면_적재가_멈춘다() throws IOException {
-        copyContent("three-questions.yaml");
+        SampleContent.copyWithQuiz(dir, "three-questions.yaml");
         Files.delete(dir.resolve("quiz/quiz.yaml"));
         assertThatThrownBy(() -> importService.importFrom(dir))
                 .isInstanceOfSatisfying(ContentFormatException.class,
@@ -116,7 +115,7 @@ class QuizImportTest {
     }
 
     private void importSample(String name) throws IOException {
-        copyContent(name);
+        SampleContent.copyWithQuiz(dir, name);
         importService.importFrom(dir);
         em.flush();
     }
@@ -127,22 +126,5 @@ class QuizImportTest {
                 .map(r -> r instanceof Object[] cells ? String.join("/", Stream.of(cells).map(String::valueOf).toList())
                         : String.valueOf(r))
                 .toList();
-    }
-
-    /** 진짜 content/ 를 복사하고 quiz.yaml 만 견본으로 바꾼다. */
-    private void copyContent(String quizSample) throws IOException {
-        Path source = ContentParserTest.REAL_CONTENT;
-        try (Stream<Path> paths = Files.walk(source)) {
-            for (Path p : (Iterable<Path>) paths::iterator) {
-                Path target = dir.resolve(source.relativize(p).toString());
-                if (Files.isDirectory(p)) {
-                    Files.createDirectories(target);
-                } else {
-                    Files.copy(p, target, StandardCopyOption.REPLACE_EXISTING);
-                }
-            }
-        }
-        Files.copy(QuizParserTest.SAMPLES.resolve(quizSample), dir.resolve("quiz/quiz.yaml"),
-                StandardCopyOption.REPLACE_EXISTING);
     }
 }
