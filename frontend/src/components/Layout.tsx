@@ -1,5 +1,6 @@
 import { useEffect } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import { Link, NavLink, Outlet, useLocation, useMatch } from 'react-router'
+import { isTeamQuizVisible, TEAM_QUIZ_PATH } from '../teamQuiz/visible'
 
 // 아래 탭 5개 (D-090). 화면이 아직 없는 것은 "준비 중" 화면으로 간다.
 const TABS: { to: string; label: string; also?: string[] }[] = [
@@ -17,10 +18,28 @@ function parentOf(pathname: string): { to: string; label: string } | null {
   return null
 }
 
-/** 모든 화면에 같은 틀: 위 서비스 이름과 ←(상위 화면), 아래 탭. 넓은 화면은 가운데 한 줄 폭. */
+/** 우측 상단 버튼 (D-132). 누르는 칸은 위쪽 줄 높이만큼 넓히고, 줄 높이는 바꾸지 않는다. */
+function TeamQuizButton({ filled }: { filled: boolean }) {
+  return (
+    <Link to={TEAM_QUIZ_PATH} className="-my-3 ml-auto flex min-h-12 shrink-0 items-center">
+      <span
+        className={`whitespace-nowrap rounded-full border border-primary px-3 py-1 text-xs font-semibold ${
+          filled ? 'bg-primary text-white' : 'text-primary'
+        }`}
+      >
+        내 응원팀은?
+      </span>
+    </Link>
+  )
+}
+
+/** 모든 화면에 같은 틀: 위 서비스 이름과 ←(상위 화면), 응원팀 버튼, 아래 탭. 넓은 화면은 가운데 한 줄 폭. */
 export default function Layout() {
   const { pathname } = useLocation()
-  const parent = parentOf(pathname)
+  const quizVisible = isTeamQuizVisible()
+  // 닫혀 있으면 이 주소는 없는 화면이므로 F1의 다른 없는 주소와 똑같이 다룬다
+  const onQuiz = useMatch(TEAM_QUIZ_PATH) !== null && quizVisible
+  const parent = onQuiz ? { to: '/', label: '홈으로' } : parentOf(pathname)
   // 다른 화면으로 옮기면 맨 위에서 시작한다 (D-090)
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -36,6 +55,7 @@ export default function Layout() {
         <h1 className="text-base font-bold">
           <Link to="/">야구!게뭔데</Link>
         </h1>
+        {quizVisible && !onQuiz && <TeamQuizButton filled={pathname === '/'} />}
       </header>
       <main className="flex-1 px-4 pb-24 pt-4">
         <Outlet />
@@ -51,7 +71,7 @@ export default function Layout() {
             end={t.to === '/'}
             className={({ isActive }) =>
               `whitespace-nowrap py-3 text-center text-xs font-semibold ${
-                isActive || t.also?.some((p) => pathname.startsWith(p)) ? 'text-primary' : 'text-outline'
+                isActive || (onQuiz && t.to === '/') || t.also?.some((p) => pathname.startsWith(p)) ? 'text-primary' : 'text-outline'
               }`
             }
           >
