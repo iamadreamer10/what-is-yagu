@@ -24,7 +24,8 @@ record ContentSet(
         List<StadiumRow> stadiums,
         List<StatGuideRow> statGuides,
         List<StatNoteRow> statNotes,
-        List<DocRow> docs) {
+        List<DocRow> docs,
+        List<QuizQuestionRow> quiz) {
 
     record TeamRow(String code, String shortName, String fullName, String city, String stadiumName,
             String stadiumNote, String mainColor, String officialSiteUrl) {
@@ -80,5 +81,17 @@ record ContentSet(
             String memeVideoId, String memeVideoTitle, boolean memeVideoVertical,
             String sceneVideoId, String sceneVideoTitle, boolean sceneVideoVertical, String diagram, String diagramAlt, List<Who> who, List<Emotion> emotions, List<String> related,
             List<StatCategory> statLinks, int displayOrder) {
+    }
+
+    /** 응원팀 질문 하나 (F2 명세 5장, 6.6). 번호는 목록 순서로 1부터 매긴다. color 는 색 질문인지다. */
+    record QuizQuestionRow(String text, boolean color, List<QuizChoiceRow> choices) {
+    }
+
+    /** 선택지 하나. 질문마다 마지막은 프로그램이 붙인 "상관없어요"이고 scores 가 비어 있다. */
+    record QuizChoiceRow(String text, List<QuizScoreRow> scores) {
+    }
+
+    /** 선택지에 어울리는 팀 하나. reasons 는 1개 이상이다. */
+    record QuizScoreRow(String teamShortName, int score, List<String> reasons) {
     }
 }

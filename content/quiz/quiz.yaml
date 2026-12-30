@@ -1,0 +1,39 @@
+# 응원팀 알맹이 파일. 지금은 모두 가짜로 넣어 둔 임시 글이고 점수에도 뜻이 없다 (D-135).
+# 쓰는 법: content/README.md, docs/specs/009-M2-응원팀/spec.md 6.1과 6.6
+questions:
+  - text: (임시) 질문 1
+    choices:
+      - text: (임시) 선택지 1
+        teams:
+          - { team: KT, score: 3, reasons: ["(임시) 이유 문장"] }
+          - { team: 삼성, score: 2, reasons: ["(임시) 이유 문장 하나", "(임시) 이유 문장 둘"] }
+          - { team: KIA, score: 1, reasons: ["(임시) 이유 문장"] }
+      - text: (임시) 선택지 2
+        teams:
+          - { team: LG, score: 3, reasons: ["(임시) 이유 문장"] }
+          - { team: 두산, score: 2, reasons: ["(임시) 이유 문장"] }
+  - text: (임시) 질문 2
+    choices:
+      - text: (임시) 선택지 1
+        teams:
+          - { team: SSG, score: 3, reasons: ["(임시) 이유 문장"] }
+          - { team: 롯데, score: 2, reasons: ["(임시) 이유 문장"] }
+      - text: (임시) 선택지 2
+        teams:
+          - { team: NC, score: 3, reasons: ["(임시) 이유 문장"] }
+          - { team: KT, score: 1, reasons: ["(임시) 이유 문장"] }
+      - text: (임시) 선택지 3
+        teams:
+          - { team: 한화, score: 3, reasons: ["(임시) 이유 문장"] }
+          - { team: 키움, score: 2, reasons: ["(임시) 이유 문장"] }
+  - text: (임시) 색 질문
+    color: true
+    choices:
+      - text: (임시) 색 1
+        teams:
+          - { team: KT, score: 2, reasons: ["(임시) 색 이유 문장"] }
+          - { team: LG, score: 2, reasons: ["(임시) 색 이유 문장"] }
+      - text: (임시) 색 2
+        teams:
+          - { team: 삼성, score: 2, reasons: ["(임시) 색 이유 문장"] }
+          - { team: 키움, score: 2, reasons: ["(임시) 색 이유 문장"] }

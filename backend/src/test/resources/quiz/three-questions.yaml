@@ -1,0 +1,28 @@
+# 테스트용 견본. 질문 3개, 선택지 수가 서로 다르고 색 질문이 하나 있다. 글과 점수에 뜻은 없다.
+questions:
+  - text: 견본 질문 1
+    choices:
+      - text: 견본 선택지 1-1
+        teams:
+          - { team: KT, score: 3, reasons: ["견본 이유 가"] }
+          - { team: 삼성, score: 2, reasons: ["견본 이유 나", "견본 이유 다"] }
+      - text: 견본 선택지 1-2
+        teams:
+          - { team: KIA, score: 2, reasons: ["견본 이유 라"] }
+  - text: 견본 색 질문
+    color: true
+    choices:
+      - text: 견본 색 1
+        teams:
+          - { team: KT, score: 1, reasons: ["견본 색 이유"] }
+  - text: 견본 질문 3
+    choices:
+      - text: 견본 선택지 3-1
+        teams:
+          - { team: LG, score: 1, reasons: ["견본 이유 마"] }
+      - text: 견본 선택지 3-2
+        teams:
+          - { team: 두산, score: 1, reasons: ["견본 이유 바"] }
+      - text: 견본 선택지 3-3
+        teams:
+          - { team: 한화, score: 4, reasons: ["견본 이유 사"] }

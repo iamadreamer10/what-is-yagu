@@ -4,6 +4,7 @@ import com.whatisyagu.content.ContentSet.CheerSongRow;
 import com.whatisyagu.content.ContentSet.DocRow;
 import com.whatisyagu.content.ContentSet.FeaturedRow;
 import com.whatisyagu.content.ContentSet.NoteRow;
+import com.whatisyagu.content.ContentSet.QuizQuestionRow;
 import com.whatisyagu.content.ContentSet.StadiumRow;
 import com.whatisyagu.content.ContentSet.StandingRow;
 import com.whatisyagu.content.ContentSet.StatGuideRow;
@@ -38,7 +39,7 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * content/ 의 CSV를 읽고 검사한다. DB는 건드리지 않는다.
+ * content/ 의 파일을 읽고 검사한다. DB는 건드리지 않는다.
  * 틀린 곳은 모아서 {@link ContentFormatException} 으로 한 번에 알린다 (AC-F1-20).
  */
 final class ContentParser {
@@ -67,7 +68,7 @@ final class ContentParser {
         if (!Files.isDirectory(root)) {
             problems.add("콘텐츠 폴더가 없다: " + root);
             return new ContentSet(List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
-                    List.of(), List.of(), List.of());
+                    List.of(), List.of(), List.of(), List.of());
         }
         List<TeamRow> teams = parseTeams();
         Set<String> teamNames = new HashSet<>();
@@ -92,8 +93,20 @@ final class ContentParser {
         List<StatGuideRow> statGuides = parseStatGuides();
         List<StatNoteRow> statNotes = parseStatNotes();
         List<DocRow> docs = parseDocs();
+        List<QuizQuestionRow> quiz = parseQuiz(teamNames);
         return new ContentSet(teams, winners, standings, stats, featured, notes, transfers, cheerSongs, stadiums,
-                statGuides, statNotes, docs);
+                statGuides, statNotes, docs, quiz);
+    }
+
+    // ---- 응원팀 알맹이 (F2 명세 6.6, D-136) ----
+
+    private List<QuizQuestionRow> parseQuiz(Set<String> teamNames) {
+        Path file = root.resolve("quiz/quiz.yaml");
+        if (!Files.isRegularFile(file)) {
+            problems.add("파일이 없다: quiz/quiz.yaml");
+            return List.of();
+        }
+        return QuizParser.parse(file, teamNames, problems);
     }
 
     // ---- 기록 기준표 (D-048, D-098, D-100) ----

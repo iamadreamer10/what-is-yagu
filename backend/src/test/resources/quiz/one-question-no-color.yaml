@@ -1,0 +1,7 @@
+# 테스트용 견본. 질문 1개, 선택지 1개, 색 질문이 없다. 글과 점수에 뜻은 없다.
+questions:
+  - text: 견본 질문 하나
+    choices:
+      - text: 견본 선택지 하나
+        teams:
+          - { team: NC, score: 1, reasons: ["견본 이유"] }

@@ -4,6 +4,9 @@ import com.whatisyagu.content.ContentSet.CheerSongRow;
 import com.whatisyagu.content.ContentSet.DocRow;
 import com.whatisyagu.content.ContentSet.FeaturedRow;
 import com.whatisyagu.content.ContentSet.NoteRow;
+import com.whatisyagu.content.ContentSet.QuizChoiceRow;
+import com.whatisyagu.content.ContentSet.QuizQuestionRow;
+import com.whatisyagu.content.ContentSet.QuizScoreRow;
 import com.whatisyagu.content.ContentSet.StadiumRow;
 import com.whatisyagu.content.ContentSet.StandingRow;
 import com.whatisyagu.content.ContentSet.StatGuideRow;
@@ -17,6 +20,9 @@ import com.whatisyagu.domain.FeaturedPlayer;
 import com.whatisyagu.domain.KoreanSeriesWinner;
 import com.whatisyagu.domain.Player;
 import com.whatisyagu.domain.PlayerStat;
+import com.whatisyagu.domain.QuizChoice;
+import com.whatisyagu.domain.QuizChoiceScore;
+import com.whatisyagu.domain.QuizQuestion;
 import com.whatisyagu.domain.Stadium;
 import com.whatisyagu.domain.StatGuide;
 import com.whatisyagu.domain.StatNote;
@@ -56,11 +62,11 @@ public class ContentImportService {
         ContentSet set = ContentParser.parse(contentDir);
         deleteAll();
         persist(set);
-        log.info("콘텐츠 적재 완료: 팀 {}, 우승 {}, 순위 {}, 선수 기록 {}, 대표 선수 {}, 특이사항 {}, 기준표 구간 {}, 부문 설명 {}, 문서 {} ({})",
+        log.info("콘텐츠 적재 완료: 팀 {}, 우승 {}, 순위 {}, 선수 기록 {}, 대표 선수 {}, 특이사항 {}, 기준표 구간 {}, 부문 설명 {}, 문서 {}, 응원팀 질문 {} ({})",
                 set.teams().size(),
                 set.winners().size(), set.standings().size(), set.stats().size(),
                 set.featured().size(), set.notes().size(), set.statGuides().size(), set.statNotes().size(),
-                set.docs().size(),
+                set.docs().size(), set.quiz().size(),
                 contentDir.toAbsolutePath());
     }
 
@@ -69,6 +75,9 @@ public class ContentImportService {
         // 꼬리표는 문서에 딸린 표라 JPQL 일괄 삭제가 지우지 않는다. 먼저 지운다
         em.createNativeQuery("delete from document_tag").executeUpdate();
         em.createQuery("delete from Document").executeUpdate();
+        em.createQuery("delete from QuizChoiceScore").executeUpdate();
+        em.createQuery("delete from QuizChoice").executeUpdate();
+        em.createQuery("delete from QuizQuestion").executeUpdate();
         em.createQuery("delete from StatGuide").executeUpdate();
         em.createQuery("delete from StatNote").executeUpdate();
         em.createQuery("delete from FeaturedPlayer").executeUpdate();
@@ -174,6 +183,26 @@ public class ContentImportService {
             doc.setLinks(row.related().toArray(String[]::new),
                     row.statLinks().stream().map(s -> s.code()).toArray(String[]::new));
             em.persist(doc);
+        }
+
+        persistQuiz(set.quiz(), teams);
+    }
+
+    /** 번호는 파일에 적은 순서로 1부터 매긴다 (F2 명세 5장). */
+    private void persistQuiz(List<QuizQuestionRow> rows, Map<String, Team> teams) {
+        int questionNo = 0;
+        for (QuizQuestionRow row : rows) {
+            QuizQuestion question = new QuizQuestion(++questionNo, row.text(), row.color());
+            em.persist(question);
+            int choiceNo = 0;
+            for (QuizChoiceRow choiceRow : row.choices()) {
+                QuizChoice choice = new QuizChoice(question, ++choiceNo, choiceRow.text());
+                em.persist(choice);
+                for (QuizScoreRow score : choiceRow.scores()) {
+                    em.persist(new QuizChoiceScore(choice, teams.get(score.teamShortName()), score.score(),
+                            score.reasons().toArray(String[]::new)));
+                }
+            }
         }
     }
 }
