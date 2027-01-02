@@ -39,3 +39,13 @@ dependencies {
 tasks.withType<Test> {
 	useJUnitPlatform()
 }
+
+// 응원팀 쏠림 검사 (F2 명세 6.4, D-137). tools/quiz-balance.py 가 부른다
+tasks.register<JavaExec>("quizBalance") {
+	classpath = sourceSets["test"].runtimeClasspath
+	mainClass = "com.whatisyagu.quiz.QuizBalance"
+	args(
+		providers.gradleProperty("quizContent").getOrElse("../content"),
+		providers.gradleProperty("quizReport").getOrElse("build/quiz-balance.md"),
+	)
+}
