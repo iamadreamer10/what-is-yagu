@@ -141,3 +141,4 @@
 | D-134 | 응원팀 점수는 팀마다 잘하는 것에만 주고, 모든 팀의 강점 점수 합을 같게 한다 | `specs/009-M2-응원팀/decisions.md` |
 | D-135 | 응원팀은 껍데기를 먼저 만들고, 질문과 팀별 강점은 내가 나중에 정해서 넣는다 | `specs/009-M2-응원팀/decisions.md` |
 | D-136 | 응원팀 알맹이는 `content/quiz/quiz.yaml` 파일 하나에 둔다 | `specs/009-M2-응원팀/decisions.md` |
+| D-137 | 쏠림 검사는 서비스의 계산 코드를 그대로 불러서 한다 | `specs/009-M2-응원팀/decisions.md` |
