@@ -43,7 +43,7 @@ class LeaderboardService {
         return new LeaderboardResponse.Row(
                 s.getRank(),
                 s.getPlayer().getName(),
-                new TeamSummary(t.getCode(), t.getShortName(), t.getFullName(), t.getMainColor()),
+                TeamSummary.of(t),
                 s.getValue(),
                 s.getValueText(),
                 PlayerSearchLink.of(s.getPlayer().getName(), t.getFullName()));

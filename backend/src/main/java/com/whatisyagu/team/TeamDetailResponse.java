@@ -2,8 +2,10 @@ package com.whatisyagu.team;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.whatisyagu.domain.PositionGroup;
+import com.whatisyagu.domain.Team;
 import com.whatisyagu.record.StandingsResponse;
 import com.whatisyagu.record.TeamSummary;
+import com.whatisyagu.record.YoutubeSearchLink;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -50,6 +52,11 @@ public record TeamDetailResponse(
 
     /** title 은 아직 안 골랐으면 null. 링크는 늘 있다: 유튜브 검색 (D-092). */
     public record CheerSong(String title, String youtubeSearchUrl) {
+
+        public static CheerSong of(Team team) {
+            return new CheerSong(team.getCheerSongTitle(),
+                    YoutubeSearchLink.teamSong(team.getFullName(), team.getCheerSongTitle()));
+        }
     }
 
     /** latitude·longitude 는 모르면 null. 그때 mapUrl 은 이름 검색이다 (D-095). */

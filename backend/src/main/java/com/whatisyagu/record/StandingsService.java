@@ -38,7 +38,7 @@ class StandingsService {
         Team t = s.getTeam();
         return new StandingsResponse.Row(
                 s.getRank(),
-                new TeamSummary(t.getCode(), t.getShortName(), t.getFullName(), t.getMainColor()),
+                TeamSummary.of(t),
                 s.getGames(), s.getWins(), s.getLosses(), s.getDraws(),
                 s.getWinPct(), s.getGamesBehind(), s.getStreak(), s.getTeamAvg(), s.getTeamEra(),
                 t.getCode().equals(winnerCode));

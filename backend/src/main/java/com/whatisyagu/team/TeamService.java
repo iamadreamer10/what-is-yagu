@@ -44,8 +44,7 @@ class TeamService {
                 featuredPlayers(team),
                 notes(team),
                 topPlayers(team),
-                new TeamDetailResponse.CheerSong(team.getCheerSongTitle(),
-                        YoutubeSearchLink.teamSong(team.getFullName(), team.getCheerSongTitle())),
+                TeamDetailResponse.CheerSong.of(team),
                 stadium(team));
     }
 
@@ -72,7 +71,7 @@ class TeamService {
                     KoreanSeriesWinner winner = em.find(KoreanSeriesWinner.class, s.getSeason());
                     boolean champion = winner != null && winner.getTeam() != null
                             && winner.getTeam().getCode().equals(team.getCode());
-                    var row = new StandingsResponse.Row(s.getRank(), summary(team), s.getGames(), s.getWins(),
+                    var row = new StandingsResponse.Row(s.getRank(), TeamSummary.of(team), s.getGames(), s.getWins(),
                             s.getLosses(), s.getDraws(), s.getWinPct(), s.getGamesBehind(), s.getStreak(),
                             s.getTeamAvg(), s.getTeamEra(), champion);
                     return new TeamDetailResponse.Standing(s.getSeason(), s.getAsOf(), winner != null, row);
@@ -146,7 +145,7 @@ class TeamService {
                 .setParameter("stadium", stadium)
                 .setParameter("team", team)
                 .getResultStream()
-                .map(TeamService::summary)
+                .map(TeamSummary::of)
                 .toList();
         return new TeamDetailResponse.Stadium(stadium.getName(), stadium.getNote(), sharedWith,
                 stadium.getOpenedYear(), stadium.getCapacity(),
@@ -154,9 +153,5 @@ class TeamService {
                 stadium.getLatitude(), stadium.getLongitude(),
                 StadiumLinks.map(stadium.getName(), stadium.getLatitude(), stadium.getLongitude()),
                 StadiumLinks.food(stadium.getName()));
-    }
-
-    private static TeamSummary summary(Team t) {
-        return new TeamSummary(t.getCode(), t.getShortName(), t.getFullName(), t.getMainColor());
     }
 }
